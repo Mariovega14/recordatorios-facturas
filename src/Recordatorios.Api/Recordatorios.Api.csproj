@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <UserSecretsId>9ddab492-2580-4ce3-9ef8-786b2e70f1a1</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Recordatorios.Application\Recordatorios.Application.csproj" />
+    <ProjectReference Include="..\Recordatorios.Infrastructure\Recordatorios.Infrastructure.csproj" />
+    <ProjectReference Include="..\Recordatorios.Domain\Recordatorios.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

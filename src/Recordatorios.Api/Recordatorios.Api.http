@@ -1,0 +1,30 @@
+﻿@Api = http://localhost:5021
+@clienteId = reemplazar-por-un-id-de-GET-clientes
+
+### Lista los clientes
+GET {{Api}}/api/clientes
+
+### Resumen de facturas (filtros opcionales: clienteId, estado)
+GET {{Api}}/api/facturas?estado=primerrecordatorio
+
+### Procesa los recordatorios de un cliente
+POST {{Api}}/api/clientes/{{clienteId}}/recordatorios
+
+### Envía el recordatorio de una sola factura
+@facturaId = reemplazar-por-un-id-de-GET-facturas
+POST {{Api}}/api/facturas/{{facturaId}}/recordatorio
+
+### Procesa los recordatorios de todos los clientes
+POST {{Api}}/api/recordatorios
+
+### Crea un cliente con tu propio correo
+POST {{Api}}/api/clientes
+Content-Type: application/json
+
+{ "nombre": "Mi empresa", "email": "tu-correo@ejemplo.com" }
+
+### Crea una factura para ese cliente
+POST {{Api}}/api/clientes/{{clienteId}}/facturas
+Content-Type: application/json
+
+{ "numero": "FAC-9001", "valor": 500000, "estado": "primerrecordatorio" }
