@@ -4,27 +4,14 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-public sealed record ResultadoFactura(
-    string FacturaId,
-    string Numero,
-    string EstadoAnterior,
-    string EstadoNuevo,
-    bool CorreoEnviado,
-    string? Error);
-
-public sealed record ResultadoCliente(
-    string ClienteId,
-    string ClienteNombre,
-    IReadOnlyList<ResultadoFactura> Facturas);
-
 /// <summary>
-/// Envía un recordatorio por cada factura pendiente del cliente y avanza su estado
-/// solo después de confirmar el envío del correo.
+/// Envío manual de recordatorios: avanza un paso con su correo aunque no se haya cumplido la fecha.
+/// El envío masivo (todos o por cliente) revisa solo los estados que pide el enunciado.
 /// </summary>
 public sealed class ProcesarRecordatorios(
     IClienteRepository clientes,
     IFacturaRepository facturas,
-    IEmailSender emailSender)
+    EnviadorDeRecordatorio enviador)
 {
     public async Task<ResultadoCliente> EjecutarAsync(string clienteId, CancellationToken cancellationToken = default)
     {
@@ -34,7 +21,7 @@ public sealed class ProcesarRecordatorios(
         return await ProcesarClienteAsync(cliente, cancellationToken);
     }
 
-    /// <summary>Envía el recordatorio de una sola factura y avanza su estado.</summary>
+    /// <summary>Envía el recordatorio de una sola factura y la avanza un paso, en cualquier estado que tenga siguiente paso.</summary>
     public async Task<ResultadoCliente> EjecutarParaFacturaAsync(string facturaId, CancellationToken cancellationToken = default)
     {
         var factura = await facturas.ObtenerPorIdAsync(facturaId, cancellationToken)
@@ -42,12 +29,12 @@ public sealed class ProcesarRecordatorios(
 
         var transicion = PoliticaDeTransicion.ObtenerTransicion(factura.Estado)
             ?? throw new ValidacionException(
-                $"La factura {factura.Numero} está en estado \"{factura.Estado}\" y no requiere recordatorio.");
+                $"La factura {factura.Numero} está en estado \"{factura.Estado}\" y no tiene un siguiente paso.");
 
         var cliente = await clientes.ObtenerPorIdAsync(factura.ClienteId, cancellationToken)
             ?? throw new RecursoNoEncontradoException($"No existe el cliente de la factura {factura.Numero}.");
 
-        var resultado = await ProcesarFacturaAsync(cliente, factura, transicion, cancellationToken);
+        var resultado = await enviador.EnviarAsync(cliente, factura, transicion, cancellationToken);
         return new ResultadoCliente(cliente.Id, cliente.Nombre, [resultado]);
     }
 
@@ -66,40 +53,12 @@ public sealed class ProcesarRecordatorios(
         var facturasDelCliente = await facturas.ObtenerPorClienteAsync(cliente.Id, cancellationToken);
         var resultados = new List<ResultadoFactura>();
 
-        foreach (var factura in facturasDelCliente)
+        foreach (var factura in facturasDelCliente.Where(f => PoliticaDeTransicion.RequiereRecordatorio(f.Estado)))
         {
-            var transicion = PoliticaDeTransicion.ObtenerTransicion(factura.Estado);
-            if (transicion is null)
-            {
-                continue;
-            }
-
-            resultados.Add(await ProcesarFacturaAsync(cliente, factura, transicion, cancellationToken));
+            var transicion = PoliticaDeTransicion.ObtenerTransicion(factura.Estado)!;
+            resultados.Add(await enviador.EnviarAsync(cliente, factura, transicion, cancellationToken));
         }
 
         return new ResultadoCliente(cliente.Id, cliente.Nombre, resultados);
     }
-
-    private async Task<ResultadoFactura> ProcesarFacturaAsync(
-        Cliente cliente, Factura factura, TransicionDeEstado transicion, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await emailSender.EnviarAsync(RedactorDeCorreo.Redactar(cliente, factura, transicion), cancellationToken);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            return SinCambio(factura, correoEnviado: false, $"No se pudo enviar el correo: {ex.Message}");
-        }
-
-        var actualizada = await facturas.ActualizarEstadoAsync(
-            factura.Id, factura.Estado, transicion.EstadoSiguiente, cancellationToken);
-
-        return actualizada
-            ? new ResultadoFactura(factura.Id, factura.Numero, factura.Estado, transicion.EstadoSiguiente, true, null)
-            : SinCambio(factura, correoEnviado: true, "La factura cambió de estado durante el proceso y no se avanzó.");
-    }
-
-    private static ResultadoFactura SinCambio(Factura factura, bool correoEnviado, string error) =>
-        new(factura.Id, factura.Numero, factura.Estado, factura.Estado, correoEnviado, error);
 }

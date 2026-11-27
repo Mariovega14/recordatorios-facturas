@@ -31,7 +31,8 @@ public sealed class ClientesController : ControllerBase
     public async Task<IActionResult> CrearFactura(
         string id, CrearFacturaRequest solicitud, [FromServices] CrearFactura casoDeUso, CancellationToken cancellationToken)
     {
-        var factura = await casoDeUso.EjecutarAsync(id, solicitud.Numero, solicitud.Valor, solicitud.Estado, cancellationToken);
+        var factura = await casoDeUso.EjecutarAsync(
+            id, solicitud.Numero, solicitud.Valor, solicitud.FechaVencimiento, solicitud.Estado, cancellationToken);
         return StatusCode(StatusCodes.Status201Created, RespuestaApi<Factura>.Ok(factura));
     }
 

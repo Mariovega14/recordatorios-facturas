@@ -11,7 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // Casos de uso.
+builder.Services.AddScoped<EnviadorDeRecordatorio>();
 builder.Services.AddScoped<ProcesarRecordatorios>();
+builder.Services.AddScoped<RevisarVencimientos>();
 builder.Services.AddScoped<ObtenerResumenFacturas>();
 builder.Services.AddScoped<ListarClientes>();
 builder.Services.AddScoped<CrearCliente>();

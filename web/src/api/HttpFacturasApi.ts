@@ -43,6 +43,10 @@ export class HttpFacturasApi implements FacturasApi {
     return this.pedir<ResultadoCliente>('POST', `/api/facturas/${encodeURIComponent(facturaId)}/recordatorio`);
   }
 
+  revisarVencimientos() {
+    return this.pedir<ResultadoCliente[]>('POST', '/api/vencimientos/revisar');
+  }
+
   crearCliente(cliente: NuevoCliente) {
     return this.pedir<Cliente>('POST', '/api/clientes', cliente);
   }

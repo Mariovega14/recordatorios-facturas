@@ -37,17 +37,33 @@ public class CrearClienteYFacturaTests
         await Assert.ThrowsAsync<ValidacionException>(() => new CrearCliente(_clientes).EjecutarAsync("Otra", "ana@correo.com"));
     }
 
+    private static readonly DateTime Hoy = new(2026, 12, 1);
+    private static readonly DateTime Vence = new(2026, 12, 15);
+
+    private CrearFactura NuevaCrearFactura() => new(_clientes, _facturas, new FakeReloj(Hoy));
+
     [Fact]
-    public async Task CrearFactura_ParaClienteExistente_LaGuarda()
+    public async Task CrearFactura_ParaClienteExistente_LaGuardaConEmisionHoyYSuVencimiento()
     {
         _clientes.Clientes.Add(new Cliente("c1", "Ana", "ana@correo.com"));
 
-        var factura = await new CrearFactura(_clientes, _facturas)
-            .EjecutarAsync("c1", "FAC-9", 150m, EstadoFactura.PrimerRecordatorio);
+        var factura = await NuevaCrearFactura().EjecutarAsync("c1", "FAC-9", 150m, Vence, EstadoFactura.PrimerRecordatorio);
 
         Assert.Equal("c1", factura.ClienteId);
         Assert.Equal(EstadoFactura.PrimerRecordatorio, factura.Estado);
+        Assert.Equal(Hoy, factura.FechaEmision);
+        Assert.Equal(Vence, factura.FechaVencimiento);
         Assert.Single(_facturas.Facturas);
+    }
+
+    [Fact]
+    public async Task CrearFactura_PermiteVencimientoEnElPasado_ParaProbarElFlujo()
+    {
+        _clientes.Clientes.Add(new Cliente("c1", "Ana", "ana@correo.com"));
+
+        var factura = await NuevaCrearFactura().EjecutarAsync("c1", "FAC-9", 150m, Hoy.AddDays(-5), EstadoFactura.Activo);
+
+        Assert.Equal(Hoy.AddDays(-5), factura.FechaVencimiento);
     }
 
     [Theory]
@@ -59,13 +75,22 @@ public class CrearClienteYFacturaTests
         _clientes.Clientes.Add(new Cliente("c1", "Ana", "ana@correo.com"));
 
         await Assert.ThrowsAsync<ValidacionException>(() =>
-            new CrearFactura(_clientes, _facturas).EjecutarAsync("c1", numero, valor, estado));
+            NuevaCrearFactura().EjecutarAsync("c1", numero, valor, Vence, estado));
+    }
+
+    [Fact]
+    public async Task CrearFactura_SinFechaDeVencimiento_LanzaValidacion()
+    {
+        _clientes.Clientes.Add(new Cliente("c1", "Ana", "ana@correo.com"));
+
+        await Assert.ThrowsAsync<ValidacionException>(() =>
+            NuevaCrearFactura().EjecutarAsync("c1", "FAC-1", 100m, null, EstadoFactura.Activo));
     }
 
     [Fact]
     public async Task CrearFactura_ParaClienteInexistente_LanzaNoEncontrado()
     {
         await Assert.ThrowsAsync<RecursoNoEncontradoException>(() =>
-            new CrearFactura(_clientes, _facturas).EjecutarAsync("no-existe", "FAC-1", 100m, EstadoFactura.Activo));
+            NuevaCrearFactura().EjecutarAsync("no-existe", "FAC-1", 100m, Vence, EstadoFactura.Activo));
     }
 }

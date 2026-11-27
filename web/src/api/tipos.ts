@@ -27,7 +27,12 @@ export interface Factura {
   numero: string;
   valor: number;
   fechaEmision: string;
+  fechaVencimiento: string;
+  /** Calculado por la API con la zona horaria del negocio: 0 vence hoy, negativo ya venció. */
+  diasParaVencer: number;
   estado: EstadoFactura;
+  /** La API indica si tiene un siguiente paso, es decir, si admite un recordatorio manual. */
+  puedeAvanzar: boolean;
 }
 
 export interface ResultadoFactura {
@@ -75,5 +80,7 @@ export interface NuevoCliente {
 export interface NuevaFactura {
   numero: string;
   valor: number;
+  /** Fecha en formato AAAA-MM-DD. */
+  fechaVencimiento: string;
   estado: EstadoFactura;
 }

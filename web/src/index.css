@@ -156,6 +156,31 @@ h3 {
   gap: 12px;
 }
 
+.panel__encabezado > div:first-child {
+  flex: 1 1 320px;
+}
+
+.panel__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Vencimiento en la tabla */
+.vencimiento {
+  display: grid;
+}
+
+.vencimiento__plazo {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.vencimiento__plazo--urgente {
+  color: #9a4f1c;
+  font-weight: 600;
+}
+
 /* Controles */
 label {
   display: grid;

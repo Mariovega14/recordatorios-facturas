@@ -9,12 +9,21 @@ interface Props {
   onCreada: () => Promise<void> | void;
 }
 
+/** Fecha local en formato AAAA-MM-DD, dentro de <dias> días. */
+function fechaDentroDe(dias: number): string {
+  const fecha = new Date();
+  fecha.setDate(fecha.getDate() + dias);
+  const dosDigitos = (n: number) => String(n).padStart(2, '0');
+  return `${fecha.getFullYear()}-${dosDigitos(fecha.getMonth() + 1)}-${dosDigitos(fecha.getDate())}`;
+}
+
 export function FormularioFactura({ clientes, clienteInicialId, onCreada }: Props) {
   const api = useFacturasApi();
   const [clienteId, setClienteId] = useState(clienteInicialId);
   const [numero, setNumero] = useState('');
   const [valor, setValor] = useState('');
-  const [estado, setEstado] = useState<EstadoFactura>('primerrecordatorio');
+  const [fechaVencimiento, setFechaVencimiento] = useState(() => fechaDentroDe(7));
+  const [estado, setEstado] = useState<EstadoFactura>('activo');
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
 
@@ -27,10 +36,13 @@ export function FormularioFactura({ clientes, clienteInicialId, onCreada }: Prop
     setEnviando(true);
     setMensaje(null);
     try {
-      const factura = await api.crearFactura(clienteId, { numero, valor: Number(valor), estado });
+      const factura = await api.crearFactura(clienteId, { numero, valor: Number(valor), fechaVencimiento, estado });
       setNumero('');
       setValor('');
-      setMensaje({ tipo: 'exito', texto: `Factura ${factura.numero} creada. Ya puedes procesar los recordatorios.` });
+      setMensaje({
+        tipo: 'exito',
+        texto: `Factura ${factura.numero} creada. Los avisos llegarán solos según su vencimiento, o envíalos desde la tabla.`,
+      });
       await onCreada();
     } catch (error) {
       setMensaje({ tipo: 'error', texto: mensajeDeError(error) });
@@ -60,6 +72,10 @@ export function FormularioFactura({ clientes, clienteInicialId, onCreada }: Prop
       <label>
         Valor
         <input type="number" min="1" step="1" value={valor} onChange={(e) => setValor(e.target.value)} required />
+      </label>
+      <label>
+        Fecha de vencimiento
+        <input type="date" value={fechaVencimiento} onChange={(e) => setFechaVencimiento(e.target.value)} required />
       </label>
       <label>
         Estado

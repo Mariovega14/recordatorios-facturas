@@ -12,6 +12,16 @@ import {
   type ResultadoCliente,
 } from '../api/tipos';
 
+/** Siguiente paso desde cada estado, como la política del backend. */
+const SIGUIENTE = {
+  activo: 'primerrecordatorio',
+  primerrecordatorio: 'segundorecordatorio',
+  segundorecordatorio: 'desactivado',
+} as const;
+
+/** Días antes del vencimiento en que la revisión automática dispara cada paso. */
+const UMBRAL_DIAS = { activo: 2, primerrecordatorio: 1, segundorecordatorio: 0 } as const;
+
 /** Implementación en memoria de FacturasApi para los tests. Simula la regla de transición de la API. */
 export class FakeFacturasApi implements FacturasApi {
   clientes: Cliente[];
@@ -63,17 +73,36 @@ export class FakeFacturasApi implements FacturasApi {
   /** Ids de factura de cada envío individual, para comprobar qué se envió. */
   enviosIndividuales: string[] = [];
 
+  /** Envío masivo del enunciado: solo facturas en primer o segundo recordatorio. */
   async enviarRecordatorioATodos() {
     this.fallarSiCorresponde();
-    return this.clientes.map((c) => this.procesar(c, () => true));
+    return this.clientes.map((c) => this.procesar(c, (f) => estaPendiente(f.estado)));
   }
 
+  /** Envío manual de una factura: avanza un paso desde cualquier estado con siguiente paso. */
   async enviarRecordatorio(facturaId: string) {
     this.fallarSiCorresponde();
     this.enviosIndividuales.push(facturaId);
     const factura = this.facturas.find((f) => f.id === facturaId)!;
     const cliente = this.clientes.find((c) => c.id === factura.clienteId)!;
     return this.procesar(cliente, (f) => f.id === facturaId);
+  }
+
+  llamadasRevision = 0;
+  private avisadasHoy = new Set<string>();
+
+  /** Simula la revisión diaria: avanza las facturas cuyo día llegó, máximo un aviso por factura. */
+  async revisarVencimientos() {
+    this.llamadasRevision++;
+    this.fallarSiCorresponde();
+    const tocaHoy = (f: Factura) =>
+      f.estado in UMBRAL_DIAS &&
+      !this.avisadasHoy.has(f.id) &&
+      f.diasParaVencer <= UMBRAL_DIAS[f.estado as keyof typeof UMBRAL_DIAS];
+
+    return this.clientes
+      .map((c) => this.procesar(c, tocaHoy))
+      .filter((r) => r.facturas.length > 0);
   }
 
   async crearCliente(nuevo: NuevoCliente) {
@@ -91,20 +120,25 @@ export class FakeFacturasApi implements FacturasApi {
       clienteId,
       clienteNombre: cliente.nombre,
       fechaEmision: '2026-11-25T00:00:00Z',
-      ...nueva,
+      numero: nueva.numero,
+      valor: nueva.valor,
+      estado: nueva.estado,
+      fechaVencimiento: `${nueva.fechaVencimiento}T00:00:00Z`,
+      diasParaVencer: 7,
+      puedeAvanzar: nueva.estado in SIGUIENTE,
     };
     this.facturas.push(factura);
     return factura;
   }
 
   private procesar(cliente: Cliente, incluir: (f: Factura) => boolean): ResultadoCliente {
-    const siguiente = { primerrecordatorio: 'segundorecordatorio', segundorecordatorio: 'desactivado' } as const;
     const resultados = this.facturas
-      .filter((f) => f.clienteId === cliente.id && incluir(f))
-      .filter((f) => f.estado === 'primerrecordatorio' || f.estado === 'segundorecordatorio')
+      .filter((f) => f.clienteId === cliente.id && f.estado in SIGUIENTE && incluir(f))
       .map((f) => {
-        const estadoAnterior = f.estado as keyof typeof siguiente;
-        f.estado = siguiente[estadoAnterior];
+        const estadoAnterior = f.estado as keyof typeof SIGUIENTE;
+        f.estado = SIGUIENTE[estadoAnterior];
+        f.puedeAvanzar = f.estado in SIGUIENTE;
+        this.avisadasHoy.add(f.id);
         return { facturaId: f.id, numero: f.numero, estadoAnterior, estadoNuevo: f.estado, correoEnviado: true, error: null };
       });
     return { clienteId: cliente.id, clienteNombre: cliente.nombre, facturas: resultados };

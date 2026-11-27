@@ -10,16 +10,19 @@ public class ProcesarRecordatoriosTests
     private readonly FakeClienteRepository _clientes = new();
     private readonly FakeFacturaRepository _facturas = new();
     private readonly FakeEmailSender _email = new();
+    private readonly FakeReloj _reloj = new(new DateTime(2026, 12, 1));
     private readonly ProcesarRecordatorios _casoDeUso;
 
     public ProcesarRecordatoriosTests()
     {
         _clientes.Clientes.Add(new Cliente("c1", "Ana", "ana@correo.com"));
-        _casoDeUso = new ProcesarRecordatorios(_clientes, _facturas, _email);
+        _casoDeUso = new ProcesarRecordatorios(_clientes, _facturas, new EnviadorDeRecordatorio(_facturas, _email, _reloj));
     }
 
+    // El envío manual no depende de la fecha: la factura vence lejos y aun así se procesa.
     private void AgregarFactura(string id, string estado, string clienteId = "c1") =>
-        _facturas.Facturas.Add(new Factura(id, clienteId, $"FAC-{id}", 100m, new DateTime(2026, 11, 1), estado));
+        _facturas.Facturas.Add(new Factura(
+            id, clienteId, $"FAC-{id}", 100m, new DateTime(2026, 11, 1), new DateTime(2027, 1, 31), estado));
 
     [Fact]
     public async Task FacturaEnPrimerRecordatorio_TerminaEnSegundo_YSeEnviaUnCorreo()
@@ -125,17 +128,36 @@ public class ProcesarRecordatoriosTests
         Assert.Equal("Ana", resultado.ClienteNombre);
     }
 
-    [Theory]
-    [InlineData(EstadoFactura.Activo)]
-    [InlineData(EstadoFactura.Desactivado)]
-    public async Task ParaFactura_SinRecordatorioPendiente_LanzaValidacion_YNoEnviaCorreo(string estado)
+    [Fact]
+    public async Task ParaFactura_Desactivada_LanzaValidacion_YNoEnviaCorreo()
     {
-        AgregarFactura("f1", estado);
+        AgregarFactura("f1", EstadoFactura.Desactivado);
 
         await Assert.ThrowsAsync<ValidacionException>(() => _casoDeUso.EjecutarParaFacturaAsync("f1"));
 
         Assert.Empty(_email.Enviados);
-        Assert.Equal(estado, _facturas.EstadoDe("f1"));
+        Assert.Equal(EstadoFactura.Desactivado, _facturas.EstadoDe("f1"));
+    }
+
+    [Fact]
+    public async Task ParaFactura_Activa_AvanzaAPrimerRecordatorio_AunqueNoSeaLaFecha()
+    {
+        AgregarFactura("f1", EstadoFactura.Activo);
+
+        await _casoDeUso.EjecutarParaFacturaAsync("f1");
+
+        Assert.Equal(EstadoFactura.PrimerRecordatorio, _facturas.EstadoDe("f1"));
+        Assert.Contains("Tu factura está próxima a vencer", Assert.Single(_email.Enviados).CuerpoTexto);
+    }
+
+    [Fact]
+    public async Task ElEnvioManual_RegistraElDiaDelAviso()
+    {
+        AgregarFactura("f1", EstadoFactura.PrimerRecordatorio);
+
+        await _casoDeUso.EjecutarParaFacturaAsync("f1");
+
+        Assert.Equal(_reloj.Hoy, _facturas.Obtener("f1").FechaUltimoAviso);
     }
 
     [Fact]

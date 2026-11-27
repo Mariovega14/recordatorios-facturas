@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using Recordatorios.Application.Abstracciones;
 using Recordatorios.Domain;
 
 namespace Recordatorios.Infrastructure.Persistencia;
@@ -20,8 +21,10 @@ public sealed class SeedOptions
 
 /// <summary>
 /// Crea los índices y, si la base está vacía, inserta 3 clientes con facturas que cubren los 4 estados.
+/// Los vencimientos son relativos a hoy, para que la primera revisión automática ya tenga avisos que enviar.
 /// </summary>
-internal sealed class SeedDatos(MongoContexto contexto, IOptions<SeedOptions> opciones, ILogger<SeedDatos> logger) : ISeedDatos
+internal sealed class SeedDatos(
+    MongoContexto contexto, IOptions<SeedOptions> opciones, IReloj reloj, ILogger<SeedDatos> logger) : ISeedDatos
 {
     public async Task EjecutarAsync(CancellationToken cancellationToken = default)
     {
@@ -41,14 +44,17 @@ internal sealed class SeedDatos(MongoContexto contexto, IOptions<SeedOptions> op
             NuevoCliente("Tecnología Caribe S.A.", correos.ElementAtOrDefault(2) ?? "cliente3@example.com"),
         };
 
+        // Días para vencer, contados desde hoy. Con la tabla de la política (2, 1 y 0 días antes),
+        // la primera revisión avanza FAC-1001, FAC-1002, FAC-2001 y FAC-3001, y deja quieta FAC-3002.
+        var hoy = reloj.Hoy;
         var facturas = new[]
         {
-            NuevaFactura(clientes[0], "FAC-1001", 1_250_000m, 45, EstadoFactura.PrimerRecordatorio),
-            NuevaFactura(clientes[0], "FAC-1002", 480_000m, 5, EstadoFactura.Activo),
-            NuevaFactura(clientes[1], "FAC-2001", 3_400_000m, 75, EstadoFactura.SegundoRecordatorio),
-            NuevaFactura(clientes[1], "FAC-2002", 920_000m, 120, EstadoFactura.Desactivado),
-            NuevaFactura(clientes[2], "FAC-3001", 640_000m, 40, EstadoFactura.PrimerRecordatorio),
-            NuevaFactura(clientes[2], "FAC-3002", 2_100_000m, 70, EstadoFactura.SegundoRecordatorio),
+            NuevaFactura(clientes[0], "FAC-1001", 1_250_000m, hoy, venceEnDias: 1, EstadoFactura.PrimerRecordatorio),
+            NuevaFactura(clientes[0], "FAC-1002", 480_000m, hoy, venceEnDias: 2, EstadoFactura.Activo),
+            NuevaFactura(clientes[1], "FAC-2001", 3_400_000m, hoy, venceEnDias: 0, EstadoFactura.SegundoRecordatorio),
+            NuevaFactura(clientes[1], "FAC-2002", 920_000m, hoy, venceEnDias: -20, EstadoFactura.Desactivado),
+            NuevaFactura(clientes[2], "FAC-3001", 640_000m, hoy, venceEnDias: 1, EstadoFactura.PrimerRecordatorio),
+            NuevaFactura(clientes[2], "FAC-3002", 2_100_000m, hoy, venceEnDias: 10, EstadoFactura.Activo),
         };
 
         await contexto.Clientes.InsertManyAsync(clientes, cancellationToken: cancellationToken);
@@ -68,21 +74,33 @@ internal sealed class SeedDatos(MongoContexto contexto, IOptions<SeedOptions> op
         await contexto.Facturas.Indexes.CreateOneAsync(
             new CreateIndexModel<FacturaDocumento>(Builders<FacturaDocumento>.IndexKeys.Ascending(f => f.ClienteId)),
             cancellationToken: cancellationToken);
+
+        // La revisión diaria busca por estado y fecha de vencimiento.
+        await contexto.Facturas.Indexes.CreateOneAsync(
+            new CreateIndexModel<FacturaDocumento>(Builders<FacturaDocumento>.IndexKeys
+                .Ascending(f => f.Estado)
+                .Ascending(f => f.FechaVencimiento)),
+            cancellationToken: cancellationToken);
     }
 
     private static ClienteDocumento NuevoCliente(string nombre, string email) =>
         new() { Id = ObjectId.GenerateNewId(), Nombre = nombre, Email = email.Trim().ToLowerInvariant() };
 
-    private static FacturaDocumento NuevaFactura(ClienteDocumento cliente, string numero, decimal valor, int diasAtras, string estado) =>
-        new()
+    private static FacturaDocumento NuevaFactura(
+        ClienteDocumento cliente, string numero, decimal valor, DateTime hoy, int venceEnDias, string estado)
+    {
+        var vencimiento = DateTime.SpecifyKind(hoy.Date.AddDays(venceEnDias), DateTimeKind.Utc);
+        return new()
         {
             Id = ObjectId.GenerateNewId(),
             ClienteId = cliente.Id,
             Numero = numero,
             Valor = valor,
-            FechaEmision = DateTime.UtcNow.Date.AddDays(-diasAtras),
+            FechaEmision = vencimiento.AddDays(-30),
+            FechaVencimiento = vencimiento,
             Estado = estado,
         };
+    }
 }
 
 public interface ISeedDatos

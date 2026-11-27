@@ -4,10 +4,12 @@ import { EstadoBadge } from './EstadoBadge';
 interface Props {
   resultados: ResultadoCliente[] | null;
   error: string | null;
+  /** Si el resultado viene de la revisión de vencimientos, el mensaje "sin avisos" se explica distinto. */
+  esRevision?: boolean;
 }
 
 /** Muestra qué pasó en el último envío: correos enviados, cambios de estado y errores. */
-export function ResultadoEnvio({ resultados, error }: Props) {
+export function ResultadoEnvio({ resultados, error, esRevision = false }: Props) {
   if (error) {
     return (
       <p role="alert" className="alerta alerta--error">
@@ -27,7 +29,9 @@ export function ResultadoEnvio({ resultados, error }: Props) {
     <div className="resultado" aria-live="polite">
       <p className="resultado__resumen">
         {procesadas.length === 0
-          ? 'No había facturas pendientes de recordatorio.'
+          ? esRevision
+            ? 'Revisión completada: hoy no había avisos por enviar.'
+            : 'No había facturas pendientes de recordatorio.'
           : exitosas === procesadas.length
             ? `${exitosas === 1 ? 'Se envió 1 recordatorio' : `Se enviaron ${exitosas} recordatorios`} y se actualizó el estado.`
             : `Se enviaron ${exitosas} de ${procesadas.length} recordatorios. Revisa los errores.`}

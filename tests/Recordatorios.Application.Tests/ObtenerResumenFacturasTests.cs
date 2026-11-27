@@ -9,26 +9,46 @@ public class ObtenerResumenFacturasTests
 {
     private readonly FakeClienteRepository _clientes = new();
     private readonly FakeFacturaRepository _facturas = new();
+    private static readonly DateTime Hoy = new(2026, 12, 1);
     private readonly ObtenerResumenFacturas _casoDeUso;
 
     public ObtenerResumenFacturasTests()
     {
         _clientes.Clientes.Add(new Cliente("c1", "Ana", "ana@correo.com"));
         _clientes.Clientes.Add(new Cliente("c2", "Luis", "luis@correo.com"));
-        _facturas.Facturas.Add(new Factura("f1", "c1", "FAC-1", 10m, DateTime.Today, EstadoFactura.PrimerRecordatorio));
-        _facturas.Facturas.Add(new Factura("f2", "c1", "FAC-2", 20m, DateTime.Today, EstadoFactura.Activo));
-        _facturas.Facturas.Add(new Factura("f3", "c2", "FAC-3", 30m, DateTime.Today, EstadoFactura.Activo));
-        _facturas.Facturas.Add(new Factura("f4", "c2", "FAC-4", 40m, DateTime.Today, EstadoFactura.SegundoRecordatorio));
-        _casoDeUso = new ObtenerResumenFacturas(_clientes, _facturas);
+        Agregar("f1", "c1", EstadoFactura.PrimerRecordatorio, venceEnDias: 1);
+        Agregar("f2", "c1", EstadoFactura.Activo, venceEnDias: 10);
+        Agregar("f3", "c2", EstadoFactura.Activo, venceEnDias: 5);
+        Agregar("f4", "c2", EstadoFactura.SegundoRecordatorio, venceEnDias: 0);
+        _casoDeUso = new ObtenerResumenFacturas(_clientes, _facturas, new FakeReloj(Hoy));
     }
 
+    private void Agregar(string id, string clienteId, string estado, int venceEnDias) =>
+        _facturas.Facturas.Add(new Factura(
+            id, clienteId, $"FAC-{id[1..]}", 10m, Hoy.AddDays(-30), Hoy.AddDays(venceEnDias), estado));
+
     [Fact]
-    public async Task SinFiltros_DevuelveTodasConElNombreDelCliente()
+    public async Task SinFiltros_DevuelveTodasConElNombreDelCliente_OrdenadasPorVencimiento()
     {
         var resultado = await _casoDeUso.EjecutarAsync(null, null);
 
         Assert.Equal(4, resultado.Facturas.Count);
-        Assert.Equal("Ana", resultado.Facturas[0].ClienteNombre);
+        Assert.Equal(["f4", "f1", "f3", "f2"], resultado.Facturas.Select(f => f.Id));
+        Assert.Equal("Luis", resultado.Facturas[0].ClienteNombre);
+    }
+
+    [Fact]
+    public async Task CadaFacturaTraeSusDiasParaVencer_YSiPuedeAvanzar()
+    {
+        _facturas.Facturas.Add(new Factura("f5", "c1", "FAC-5", 10m, Hoy.AddDays(-60), Hoy.AddDays(-3), EstadoFactura.Desactivado));
+
+        var facturas = (await _casoDeUso.EjecutarAsync(null, null)).Facturas;
+
+        Assert.Equal(1, facturas.Single(f => f.Id == "f1").DiasParaVencer);
+        Assert.Equal(0, facturas.Single(f => f.Id == "f4").DiasParaVencer);
+        Assert.Equal(-3, facturas.Single(f => f.Id == "f5").DiasParaVencer);
+        Assert.True(facturas.Single(f => f.Id == "f2").PuedeAvanzar);
+        Assert.False(facturas.Single(f => f.Id == "f5").PuedeAvanzar);
     }
 
     [Fact]
@@ -73,7 +93,7 @@ public class ObtenerResumenFacturasTests
     [Fact]
     public async Task ElResumenCuentaPendientesYClientesConPendientesSegunLaPolitica()
     {
-        _facturas.Facturas.Add(new Factura("f5", "c1", "FAC-5", 50m, DateTime.Today, EstadoFactura.SegundoRecordatorio));
+        Agregar("f5", "c1", EstadoFactura.SegundoRecordatorio, venceEnDias: 3);
 
         var resumen = (await _casoDeUso.EjecutarAsync(null, null)).Resumen;
 

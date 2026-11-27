@@ -11,7 +11,10 @@ public sealed record FacturaResumen(
     string Numero,
     decimal Valor,
     DateTime FechaEmision,
-    string Estado);
+    DateTime FechaVencimiento,
+    int DiasParaVencer, // según la zona horaria del negocio; negativo si ya venció
+    string Estado,
+    bool PuedeAvanzar); // tiene un siguiente paso: se le puede enviar un recordatorio manual
 
 /// <summary>Conteos globales de todas las facturas, sin importar los filtros de la búsqueda.</summary>
 public sealed record ResumenGlobal(
@@ -24,7 +27,7 @@ public sealed record ResumenGlobal(
 public sealed record ResultadoBusquedaFacturas(IReadOnlyList<FacturaResumen> Facturas, ResumenGlobal Resumen);
 
 /// <summary>Lectura de las facturas con el nombre de su cliente, y resumen por estado, para la interfaz.</summary>
-public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFacturaRepository facturas)
+public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFacturaRepository facturas, IReloj reloj)
 {
     public async Task<ResultadoBusquedaFacturas> EjecutarAsync(
         string? clienteId, string? estado, CancellationToken cancellationToken = default)
@@ -44,6 +47,7 @@ public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFactura
         await Task.WhenAll(tareaClientes, tareaFacturas, tareaConteos);
 
         var nombres = tareaClientes.Result.ToDictionary(c => c.Id, c => c.Nombre);
+        var hoy = reloj.Hoy;
 
         var encontradas = tareaFacturas.Result
             .Select(f => new FacturaResumen(
@@ -53,8 +57,12 @@ public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFactura
                 f.Numero,
                 f.Valor,
                 f.FechaEmision,
-                f.Estado))
-            .OrderBy(f => f.ClienteNombre)
+                f.FechaVencimiento,
+                f.DiasParaVencer(hoy),
+                f.Estado,
+                PuedeAvanzar: PoliticaDeTransicion.ObtenerTransicion(f.Estado) is not null))
+            .OrderBy(f => f.FechaVencimiento)
+            .ThenBy(f => f.ClienteNombre)
             .ThenBy(f => f.Numero)
             .ToList();
 

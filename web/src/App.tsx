@@ -58,7 +58,7 @@ export default function App() {
             </div>
             <Filtros clientes={datos.clientes} buscando={datos.cargando} onBuscar={(f) => void datos.buscar(f)} />
           </div>
-          <ResultadoEnvio resultados={envio.resultados} error={envio.error} />
+          <ResultadoEnvio resultados={envio.resultados} error={envio.error} esRevision={envio.origen === 'revision'} />
           {datos.cargando && datos.facturas.length === 0 ? (
             <p className="vacio">Cargando facturas…</p>
           ) : (
@@ -74,8 +74,8 @@ export default function App() {
           <div>
             <h2 id="titulo-prueba">Pruébalo con tu propio correo</h2>
             <p className="ayuda">
-              Crea un cliente con tu correo, agrégale una factura en primer o segundo recordatorio y pulsa
-              "Enviar recordatorio" en su fila: el correo te llegará a tu bandeja.
+              Crea un cliente con tu correo y agrégale una factura que venza en 2 días o menos. Pulsa "Revisar
+              vencimientos ahora" o "Enviar recordatorio" en su fila: el aviso te llegará a tu bandeja.
             </p>
           </div>
           <div className="formularios">

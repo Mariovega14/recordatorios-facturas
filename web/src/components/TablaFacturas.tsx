@@ -1,6 +1,6 @@
-import { estaPendiente, type Factura } from '../api/tipos';
+import type { Factura } from '../api/tipos';
 import type { EnvioEnCurso } from '../hooks/useEnvioRecordatorios';
-import { formatearFecha, formatearValor } from '../formato';
+import { describirPlazo, formatearFecha, formatearValor } from '../formato';
 import { EstadoBadge } from './EstadoBadge';
 
 interface Props {
@@ -22,7 +22,7 @@ export function TablaFacturas({ facturas, envioEnCurso, onEnviarRecordatorio }: 
             <th scope="col">Cliente</th>
             <th scope="col">Número</th>
             <th scope="col" className="numero">Valor</th>
-            <th scope="col">Fecha de emisión</th>
+            <th scope="col">Vencimiento</th>
             <th scope="col">Estado</th>
             <th scope="col" className="accion">Acción</th>
           </tr>
@@ -30,17 +30,25 @@ export function TablaFacturas({ facturas, envioEnCurso, onEnviarRecordatorio }: 
         <tbody>
           {facturas.map((f) => {
             const enviandoEsta = envioEnCurso?.tipo === 'factura' && envioEnCurso.facturaId === f.id;
+            const urgente = f.estado !== 'desactivado' && f.diasParaVencer <= 2;
             return (
               <tr key={f.id}>
                 <td>{f.clienteNombre}</td>
                 <td>{f.numero}</td>
                 <td className="numero">{formatearValor(f.valor)}</td>
-                <td>{formatearFecha(f.fechaEmision)}</td>
+                <td>
+                  <span className="vencimiento">
+                    {formatearFecha(f.fechaVencimiento)}
+                    <span className={urgente ? 'vencimiento__plazo vencimiento__plazo--urgente' : 'vencimiento__plazo'}>
+                      {describirPlazo(f.diasParaVencer)}
+                    </span>
+                  </span>
+                </td>
                 <td>
                   <EstadoBadge estado={f.estado} />
                 </td>
                 <td className="accion">
-                  {estaPendiente(f.estado) ? (
+                  {f.puedeAvanzar ? (
                     <button
                       className="boton boton--pequeno"
                       onClick={() => onEnviarRecordatorio(f.id)}
@@ -50,7 +58,7 @@ export function TablaFacturas({ facturas, envioEnCurso, onEnviarRecordatorio }: 
                       {enviandoEsta ? 'Enviando…' : 'Enviar recordatorio'}
                     </button>
                   ) : (
-                    <span className="sin-accion" title="Esta factura no tiene recordatorio pendiente">
+                    <span className="sin-accion" title="Esta factura no tiene un siguiente paso">
                       —
                     </span>
                   )}

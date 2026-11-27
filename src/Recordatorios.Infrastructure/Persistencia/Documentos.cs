@@ -38,9 +38,27 @@ internal sealed class FacturaDocumento
     [BsonElement("fechaEmision")]
     public DateTime FechaEmision { get; set; }
 
+    [BsonElement("fechaVencimiento")]
+    public DateTime FechaVencimiento { get; set; }
+
     [BsonElement("estado")]
     public string Estado { get; set; } = string.Empty;
 
+    [BsonElement("fechaUltimoAviso")]
+    [BsonIgnoreIfNull]
+    public DateTime? FechaUltimoAviso { get; set; }
+
     public Factura ADominio() =>
-        new(Id.ToString(), ClienteId.ToString(), Numero, Valor, DateTime.SpecifyKind(FechaEmision, DateTimeKind.Utc), Estado);
+        new(
+            Id.ToString(),
+            ClienteId.ToString(),
+            Numero,
+            Valor,
+            ComoFecha(FechaEmision),
+            ComoFecha(FechaVencimiento),
+            Estado,
+            FechaUltimoAviso is { } aviso ? ComoFecha(aviso) : null);
+
+    /// <summary>Las fechas se guardan como medianoche UTC y se leen como día calendario.</summary>
+    private static DateTime ComoFecha(DateTime valor) => DateTime.SpecifyKind(valor.Date, DateTimeKind.Utc);
 }

@@ -43,6 +43,14 @@ public sealed class FakeFacturaRepository : IFacturaRepository
             .Where(f => estado is null || f.Estado == estado)
             .ToList());
 
+    public Task<IReadOnlyList<Factura>> ObtenerCandidatasARevisionAsync(
+        IReadOnlyCollection<string> estados, DateTime venceHasta, DateTime hoy, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<Factura>>(Facturas
+            .Where(f => estados.Contains(f.Estado))
+            .Where(f => f.FechaVencimiento <= venceHasta.Date)
+            .Where(f => !f.FueAvisadaEl(hoy))
+            .ToList());
+
     public Task<IReadOnlyList<ConteoPorEstado>> ContarPorEstadoAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<ConteoPorEstado>>(Facturas
             .GroupBy(f => f.Estado)
@@ -51,12 +59,14 @@ public sealed class FakeFacturaRepository : IFacturaRepository
 
     public Task<Factura> CrearAsync(NuevaFactura nueva, CancellationToken cancellationToken = default)
     {
-        var factura = new Factura($"f{Facturas.Count + 1}", nueva.ClienteId, nueva.Numero, nueva.Valor, nueva.FechaEmision, nueva.Estado);
+        var factura = new Factura(
+            $"f{Facturas.Count + 1}", nueva.ClienteId, nueva.Numero, nueva.Valor, nueva.FechaEmision, nueva.FechaVencimiento, nueva.Estado);
         Facturas.Add(factura);
         return Task.FromResult(factura);
     }
 
-    public Task<bool> ActualizarEstadoAsync(string facturaId, string estadoAnterior, string estadoNuevo, CancellationToken cancellationToken = default)
+    public Task<bool> ActualizarEstadoAsync(
+        string facturaId, string estadoAnterior, string estadoNuevo, DateTime fechaAviso, CancellationToken cancellationToken = default)
     {
         var indice = Facturas.FindIndex(f => f.Id == facturaId && f.Estado == estadoAnterior);
         if (indice < 0 || SimularCambioConcurrente)
@@ -65,11 +75,21 @@ public sealed class FakeFacturaRepository : IFacturaRepository
         }
 
         var f = Facturas[indice];
-        Facturas[indice] = new Factura(f.Id, f.ClienteId, f.Numero, f.Valor, f.FechaEmision, estadoNuevo);
+        Facturas[indice] = new Factura(f.Id, f.ClienteId, f.Numero, f.Valor, f.FechaEmision, f.FechaVencimiento, estadoNuevo, fechaAviso);
         return Task.FromResult(true);
     }
 
-    public string EstadoDe(string facturaId) => Facturas.Single(f => f.Id == facturaId).Estado;
+    public Factura Obtener(string facturaId) => Facturas.Single(f => f.Id == facturaId);
+
+    public string EstadoDe(string facturaId) => Obtener(facturaId).Estado;
+}
+
+/// <summary>Reloj que el test pone en el día que quiera y puede adelantar.</summary>
+public sealed class FakeReloj(DateTime hoy) : IReloj
+{
+    public DateTime Hoy { get; private set; } = hoy.Date;
+
+    public void AvanzarDias(int dias) => Hoy = Hoy.AddDays(dias);
 }
 
 public sealed class FakeEmailSender : IEmailSender
