@@ -492,8 +492,3 @@ web/dist/
 !.env.example
 
 *.env
-
-# Documentación: se completa y se sube al final del proyecto
-README.md
-ARCHITECTURE.md
-docs/

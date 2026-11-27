@@ -4,10 +4,8 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-/// <summary>
-/// Proceso del enunciado: revisa las facturas en primer o segundo recordatorio, envía el correo que corresponde
-/// y, una vez enviado, avanza el estado. Es manual: no depende de la fecha de vencimiento.
-/// </summary>
+// Proceso del enunciado (envío manual): toma las facturas en primer o segundo recordatorio,
+// envía el correo y avanza el estado. No mira la fecha de vencimiento.
 public sealed class ProcesarRecordatorios(
     IClienteRepository clientes,
     IFacturaRepository facturas,
@@ -22,7 +20,7 @@ public sealed class ProcesarRecordatorios(
         return await ProcesarClienteAsync(cliente, cancellationToken);
     }
 
-    /// <summary>Envía el recordatorio de una sola factura en primer o segundo recordatorio y la avanza un paso.</summary>
+    // Botón "Enviar recordatorio" de una fila.
     public async Task<ResultadoCliente> EjecutarParaFacturaAsync(string facturaId, CancellationToken cancellationToken = default)
     {
         var factura = await facturas.ObtenerPorIdAsync(facturaId, cancellationToken)

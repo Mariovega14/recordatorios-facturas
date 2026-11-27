@@ -10,6 +10,6 @@ public sealed class SmtpOptions
     public string Password { get; set; } = string.Empty;
     public string RemitenteNombre { get; set; } = "Recordatorios de facturas";
 
-    /// <summary>Si se deja vacío se usa el mismo <see cref="Usuario"/>.</summary>
+    // Vacío = se usa Usuario.
     public string RemitenteEmail { get; set; } = string.Empty;
 }

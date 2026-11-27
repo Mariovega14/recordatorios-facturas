@@ -40,7 +40,7 @@ internal sealed class MongoClienteRepository(MongoContexto contexto) : IClienteR
         }
         catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
         {
-            // Dos altas simultáneas con el mismo correo: el índice único rechaza la segunda.
+            // Correo repetido (índice único).
             throw new ValidacionException("Ya existe un cliente con ese correo.");
         }
 

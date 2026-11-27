@@ -35,18 +35,15 @@ public sealed class Factura
     public DateTime FechaVencimiento { get; }
     public string Estado { get; private set; }
 
-    /// <summary>Día en que se envió el último recordatorio; sirve para no enviar más de uno al día.</summary>
+    // Se usa para no avisar dos veces el mismo día.
     public DateTime? FechaUltimoAviso { get; private set; }
 
-    /// <summary>Días que faltan para el vencimiento: 0 si vence hoy, negativo si ya venció.</summary>
+    // 0 = vence hoy, negativo = ya venció.
     public int DiasParaVencer(DateTime hoy) => (FechaVencimiento - hoy.Date).Days;
 
     public bool FueAvisadaEl(DateTime dia) => FechaUltimoAviso == dia.Date;
 
-    /// <summary>
-    /// Registra que el cliente ya fue avisado: la factura avanza al estado siguiente de la transición
-    /// y guarda el día del aviso. Solo acepta una transición que parta de su estado actual.
-    /// </summary>
+    // Se llama después de enviar el correo: pasa al siguiente estado y guarda el día del aviso.
     public void RegistrarAviso(TransicionDeEstado transicion, DateTime dia)
     {
         if (transicion.EstadoActual != Estado)

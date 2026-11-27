@@ -2,9 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Recordatorios.Domain;
 
-/// <summary>
-/// Estados de una factura, guardados exactamente como los escribe el enunciado.
-/// </summary>
+// Estados posibles, escritos igual que en el enunciado.
 public static class EstadoFactura
 {
     public const string Activo = "activo";

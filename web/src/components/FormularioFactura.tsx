@@ -9,7 +9,7 @@ interface Props {
   onCreada: () => Promise<void> | void;
 }
 
-/** Fecha local en formato AAAA-MM-DD, dentro de <dias> días. */
+// Hoy + dias, en AAAA-MM-DD.
 function fechaDentroDe(dias: number): string {
   const fecha = new Date();
   fecha.setDate(fecha.getDate() + dias);

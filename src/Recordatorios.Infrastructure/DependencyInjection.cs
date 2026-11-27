@@ -9,7 +9,7 @@ namespace Recordatorios.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>Registra las implementaciones reales de las interfaces que define Application.</summary>
+    // Mongo, SMTP, reloj y seed.
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<MongoDbOptions>(configuration.GetSection(MongoDbOptions.Seccion));

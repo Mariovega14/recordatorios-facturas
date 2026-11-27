@@ -1,5 +1,6 @@
 namespace Recordatorios.Infrastructure.Persistencia;
 
+// La cadena real va en user-secrets o variables de entorno.
 public sealed class MongoDbOptions
 {
     public const string Seccion = "MongoDb";

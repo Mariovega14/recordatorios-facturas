@@ -1,6 +1,6 @@
 import { ESTADOS, ETIQUETAS_ESTADO, type ResumenGlobal } from '../api/tipos';
 
-/** Indicadores por estado, tal como los calcula la API. */
+// Conteos por estado.
 export function TarjetasResumen({ resumen }: { resumen: ResumenGlobal | null }) {
   return (
     <section className="indicadores" aria-label="Resumen por estado">

@@ -2,6 +2,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.Abstracciones;
 
+// Implementado en Infrastructure con MongoDB.
 public interface IClienteRepository
 {
     Task<Cliente?> ObtenerPorIdAsync(string id, CancellationToken cancellationToken = default);

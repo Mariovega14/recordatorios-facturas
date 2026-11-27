@@ -5,7 +5,7 @@ import { HttpFacturasApi } from './api/HttpFacturasApi';
 import App from './App';
 import './index.css';
 
-// La URL de la API se define en VITE_API_URL (en Vercel, como variable de entorno del proyecto).
+// URL de la API en VITE_API_URL.
 const api = new HttpFacturasApi(import.meta.env.VITE_API_URL ?? 'http://localhost:5021');
 
 createRoot(document.getElementById('root')!).render(

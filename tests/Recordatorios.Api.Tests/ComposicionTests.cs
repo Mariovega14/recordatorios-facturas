@@ -4,7 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Api.Tests;
 
-/// <summary>Verifica la raíz de composición con el contenedor real, no con objetos armados a mano.</summary>
+// Usa el contenedor real de DI.
 public class ComposicionTests
 {
     [Fact]

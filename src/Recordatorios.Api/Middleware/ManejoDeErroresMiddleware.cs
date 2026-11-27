@@ -4,7 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Api.Middleware;
 
-/// <summary>Traduce las excepciones a respuestas HTTP con la forma uniforme de la API.</summary>
+// Convierte las excepciones en 404 / 400 / 409 / 500.
 public sealed class ManejoDeErroresMiddleware(RequestDelegate next, ILogger<ManejoDeErroresMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
@@ -34,7 +34,7 @@ public sealed class ManejoDeErroresMiddleware(RequestDelegate next, ILogger<Mane
 
     private static Task EscribirErrorAsync(HttpContext context, int statusCode, string mensaje)
     {
-        // Si ya se empezó a enviar la respuesta, no se puede reemplazar por el error.
+        // Ya no se puede cambiar la respuesta.
         if (context.Response.HasStarted)
         {
             return Task.CompletedTask;

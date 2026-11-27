@@ -4,7 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Infrastructure.Persistencia;
 
-/// <summary>Forma en que un cliente se guarda en la colección "clientes".</summary>
+// Colección "clientes".
 internal sealed class ClienteDocumento
 {
     [BsonId]
@@ -19,7 +19,7 @@ internal sealed class ClienteDocumento
     public Cliente ADominio() => new(Id.ToString(), Nombre, Email);
 }
 
-/// <summary>Forma en que una factura se guarda en la colección "facturas".</summary>
+// Colección "facturas".
 internal sealed class FacturaDocumento
 {
     [BsonId]
@@ -59,6 +59,6 @@ internal sealed class FacturaDocumento
             Estado,
             FechaUltimoAviso is { } aviso ? ComoFecha(aviso) : null);
 
-    /// <summary>Las fechas se guardan como medianoche UTC y se leen como día calendario.</summary>
+    // Las fechas están guardadas a medianoche UTC.
     private static DateTime ComoFecha(DateTime valor) => DateTime.SpecifyKind(valor.Date, DateTimeKind.Utc);
 }

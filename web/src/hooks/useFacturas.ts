@@ -5,27 +5,19 @@ import { mensajeDeError } from '../errores';
 
 export interface DatosFacturas {
   clientes: Cliente[];
-  /** Facturas de la tabla, ya filtradas por la API. */
   facturas: Factura[];
-  /** Conteos globales para las tarjetas y el panel de envío; no dependen de los filtros. */
   resumen: ResumenGlobal | null;
   filtrosAplicados: FiltrosFacturas;
   cargando: boolean;
   error: string | null;
-  /** GET /api/facturas con nuevos filtros. */
   buscar: (filtros: FiltrosFacturas) => Promise<void>;
-  /** Repite la búsqueda actual: 1 petición, solo a /api/facturas. */
   refrescarFacturas: () => Promise<void>;
-  /** Solo /api/clientes, por ejemplo después de crear un cliente. */
   refrescarClientes: () => Promise<void>;
-  /** Ambas, para reintentar después de un error. */
+  // Para el botón "Reintentar".
   recargarTodo: () => Promise<void>;
 }
 
-/**
- * Única fuente de datos de la página. Cada endpoint se pide una sola vez por necesidad:
- * GET /api/facturas trae la tabla y el resumen juntos, y GET /api/clientes solo se repite si cambian los clientes.
- */
+// Datos de la página. Al abrir hace 1 GET de clientes y 1 de facturas.
 export function useFacturas(): DatosFacturas {
   const api = useFacturasApi();
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -35,7 +27,7 @@ export function useFacturas(): DatosFacturas {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Cada búsqueda nueva cancela la anterior que siga en curso, así nunca se pinta una respuesta vieja.
+  // Una búsqueda nueva cancela la anterior.
   const busquedaEnCurso = useRef<AbortController | null>(null);
 
   const buscar = useCallback(
@@ -77,7 +69,7 @@ export function useFacturas(): DatosFacturas {
     [refrescarClientes, buscar, filtrosAplicados],
   );
 
-  // Carga inicial: exactamente 1 GET /api/clientes y 1 GET /api/facturas.
+  // Carga inicial.
   useEffect(() => {
     const controlador = new AbortController();
 
@@ -89,7 +81,7 @@ export function useFacturas(): DatosFacturas {
       });
     void buscar(SIN_FILTROS);
 
-    // En desarrollo, StrictMode monta el componente dos veces: la primera carga se cancela aquí.
+    // StrictMode monta dos veces en desarrollo; la primera se cancela.
     return () => {
       controlador.abort();
       busquedaEnCurso.current?.abort();

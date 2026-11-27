@@ -1,7 +1,4 @@
-/* ============================================================
-   Sistema visual: blanco, líneas finas, tinta negra y un único
-   punto de color por estado. Sin degradados ni sombras pesadas.
-   ============================================================ */
+/* Colores y medidas */
 
 :root {
   --fondo: #ffffff;
@@ -60,7 +57,7 @@ h3 {
   color: #ffffff;
 }
 
-/* ---------- Barra superior ---------- */
+/* Barra superior */
 
 .barra {
   position: sticky;
@@ -113,14 +110,14 @@ h3 {
   text-transform: uppercase;
 }
 
-/* ---------- Página ---------- */
+/* Página */
 
 .pagina {
   max-width: var(--ancho);
   margin: 0 auto;
   padding: 56px 24px 96px;
   display: grid;
-  /* minmax(0, 1fr) impide que una tabla ancha estire la página más allá de la pantalla */
+  /* minmax(0, 1fr) evita que la tabla ensanche la página */
   grid-template-columns: minmax(0, 1fr);
   gap: 56px;
 }
@@ -154,7 +151,7 @@ h3 {
   max-width: 640px;
 }
 
-/* ---------- Puntos de estado ---------- */
+/* Puntos de estado */
 
 .punto {
   display: inline-flex;
@@ -182,7 +179,7 @@ h3 {
   font-size: 0.875rem;
 }
 
-/* ---------- Indicadores ---------- */
+/* Indicadores */
 
 .indicadores {
   display: grid;
@@ -222,7 +219,7 @@ h3 {
   font-weight: 500;
 }
 
-/* ---------- Panel de recordatorios ---------- */
+/* Panel de recordatorios */
 
 .panel-cobro {
   display: flex;
@@ -271,7 +268,7 @@ h3 {
   padding-right: 16px;
 }
 
-/* Línea que une los pasos */
+/* línea entre pasos */
 .calendario__paso::after {
   content: '';
   position: absolute;
@@ -318,7 +315,7 @@ h3 {
   font-size: 0.92rem;
 }
 
-/* ---------- Secciones ---------- */
+/* Secciones */
 
 .seccion {
   display: grid;
@@ -342,7 +339,7 @@ h3 {
   flex: 1 1 300px;
 }
 
-/* ---------- Controles ---------- */
+/* Controles */
 
 label {
   display: grid;
@@ -408,7 +405,7 @@ input:focus {
   gap: 8px;
 }
 
-/* ---------- Botones ---------- */
+/* Botones */
 
 .boton {
   font: inherit;
@@ -478,7 +475,7 @@ input:focus {
   background: none;
 }
 
-/* ---------- Tabla ---------- */
+/* Tabla */
 
 .tabla-contenedor {
   overflow-x: auto;
@@ -574,7 +571,7 @@ input:focus {
   border-top: 1px solid var(--linea);
 }
 
-/* ---------- Mensajes ---------- */
+/* Mensajes */
 
 .alerta {
   margin: 0;
@@ -606,7 +603,7 @@ input:focus {
   vertical-align: middle;
 }
 
-/* ---------- Resultado de un envío ---------- */
+/* Resultado de un envío */
 
 .resultado {
   padding: 20px 24px;
@@ -653,7 +650,7 @@ input:focus {
   font-size: 0.82rem;
 }
 
-/* ---------- Formularios ---------- */
+/* Formularios */
 
 .formularios {
   display: grid;
@@ -680,7 +677,7 @@ input:focus {
   margin-top: 4px;
 }
 
-/* ---------- Pantallas pequeñas ---------- */
+/* Pantallas pequeñas */
 
 @media (max-width: 860px) {
   .indicadores {
@@ -725,7 +722,7 @@ input:focus {
   }
 }
 
-/* En el celular la tabla se convierte en fichas: cada factura es un bloque con sus datos en filas. */
+/* En el celular la tabla pasa a fichas */
 @media (max-width: 680px) {
   .tabla-contenedor {
     overflow: visible;
@@ -779,7 +776,7 @@ input:focus {
     text-align: left;
   }
 
-  /* El cliente encabeza la ficha, sin etiqueta. */
+  /* el cliente va de título */
   .tabla td.tabla__cliente {
     padding-bottom: 10px;
     font-size: 0.98rem;

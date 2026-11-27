@@ -4,10 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-/// <summary>
-/// Arma el correo de recordatorio: qué pasó, cuándo vence la factura y qué sigue si no se paga.
-/// El formato de valor y fecha es fijo (es-CO) para que no dependa de la configuración regional del servidor.
-/// </summary>
+// Arma el correo (texto y HTML). Usa es-CO fijo para no depender del idioma del servidor.
 public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
 {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-CO");
@@ -57,10 +54,7 @@ public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
             CuerpoHtml: html);
     }
 
-    /// <summary>
-    /// Qué le pasará a la factura si no se paga: el paso que sigue después de este y el día en que ocurrirá,
-    /// según la misma tabla de la política. Si no hay más pasos, es el último aviso.
-    /// </summary>
+    // Le dice al cliente qué pasa si no paga y en qué fecha.
     public string DescribirProximoPaso(Factura factura, TransicionDeEstado transicion, DateTime hoy)
     {
         var siguiente = politica.ObtenerTransicion(transicion.EstadoSiguiente);
@@ -84,13 +78,13 @@ public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
         _ => $"venció hace {-diasParaVencer} días",
     };
 
-    /// <summary>Pesos colombianos sin decimales, por ejemplo "$ 1.500.000".</summary>
+    // Ej: "$ 1.500.000"
     public static string FormatearValor(decimal valor) =>
         "$ " + valor.ToString("#,0", Cultura);
 
     private static string FormatearFecha(DateTime fecha) => fecha.ToString("d 'de' MMMM 'de' yyyy", Cultura);
 
-    /// <summary>Escapa solo los caracteres especiales de HTML; las tildes viajan tal cual en UTF-8.</summary>
+    // No se usa HtmlEncode porque convierte las tildes en entidades.
     private static string Html(string texto) => texto
         .Replace("&", "&amp;")
         .Replace("<", "&lt;")

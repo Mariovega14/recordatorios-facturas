@@ -3,10 +3,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Recordatorios.Api.Contratos;
 
-/// <summary>
-/// Reemplaza la respuesta por defecto de ASP.NET ante un cuerpo mal formado (en inglés y con otro formato)
-/// por la respuesta uniforme de la API, con un mensaje en español.
-/// </summary>
+// Cambia el 400 por defecto de ASP.NET (en inglés) por nuestra respuesta en español.
 public static class RespuestaDeSolicitudInvalida
 {
     public static IActionResult Crear(ActionContext contexto) =>
@@ -16,13 +13,13 @@ public static class RespuestaDeSolicitudInvalida
     {
         var claves = estado.Where(e => e.Value?.Errors.Count > 0).Select(e => e.Key).ToList();
 
-        // "" es el cuerpo completo: llegó vacío o no es un JSON válido.
+        // "" = cuerpo vacío o JSON inválido.
         if (claves.Contains(string.Empty))
         {
             return "La solicitud debe incluir un cuerpo en formato JSON válido.";
         }
 
-        // "$.valor" indica el campo del JSON que no se pudo leer.
+        // Ej: "$.valor"
         var campos = claves
             .Where(c => c.StartsWith("$.", StringComparison.Ordinal))
             .Select(c => c[2..])

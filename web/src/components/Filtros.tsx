@@ -7,7 +7,7 @@ interface Props {
   onBuscar: (filtros: FiltrosFacturas) => void;
 }
 
-/** Formulario de búsqueda: los filtros solo se aplican al pulsar "Buscar", y los aplica la API. */
+// El filtro lo hace la API al pulsar "Buscar".
 export function Filtros({ clientes, buscando, onBuscar }: Props) {
   const [filtros, setFiltros] = useState<FiltrosFacturas>(SIN_FILTROS);
 

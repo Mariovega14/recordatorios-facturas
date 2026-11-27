@@ -3,7 +3,7 @@ import type { FacturasApi } from './FacturasApi';
 
 const FacturasApiContext = createContext<FacturasApi | null>(null);
 
-/** Inyecta la implementación de FacturasApi a todos los componentes. */
+// Entrega la FacturasApi a los componentes.
 export function FacturasApiProvider({ api, children }: { api: FacturasApi; children: ReactNode }) {
   return <FacturasApiContext.Provider value={api}>{children}</FacturasApiContext.Provider>;
 }

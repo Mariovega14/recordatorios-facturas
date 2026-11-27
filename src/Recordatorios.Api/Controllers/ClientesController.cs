@@ -20,7 +20,7 @@ public sealed class ClientesController(
         return RespuestaApi<IReadOnlyList<ClienteRespuesta>>.Ok(clientes.Select(ClienteRespuesta.Desde).ToList());
     }
 
-    /// <summary>Crea un cliente para que quien prueba reciba los recordatorios en su propio correo.</summary>
+    /// <summary>Crea un cliente.</summary>
     [HttpPost]
     [ProducesResponseType(typeof(RespuestaApi<ClienteRespuesta>), StatusCodes.Status201Created)]
     public async Task<IActionResult> Crear(CrearClienteRequest solicitud, CancellationToken cancellationToken)
@@ -39,7 +39,7 @@ public sealed class ClientesController(
         return StatusCode(StatusCodes.Status201Created, RespuestaApi<FacturaCreadaRespuesta>.Ok(FacturaCreadaRespuesta.Desde(factura)));
     }
 
-    /// <summary>Ejecuta el proceso de recordatorios para un cliente.</summary>
+    /// <summary>Envía los recordatorios de un cliente.</summary>
     [HttpPost("{id}/recordatorios")]
     public async Task<RespuestaApi<ResultadoCliente>> ProcesarRecordatorios(string id, CancellationToken cancellationToken) =>
         RespuestaApi<ResultadoCliente>.Ok(await procesarRecordatorios.EjecutarAsync(id, cancellationToken));

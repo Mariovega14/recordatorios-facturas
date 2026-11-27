@@ -8,13 +8,13 @@ const string PoliticaCors = "Frontend";
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Raíz de composición: cada capa registra sus propias dependencias.
+// Cada capa registra sus dependencias.
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services
     .AddControllers()
-    // Un cuerpo mal formado también responde con la forma uniforme y en español.
+    // Errores de formato en español.
     .ConfigureApiBehaviorOptions(opciones => opciones.InvalidModelStateResponseFactory = RespuestaDeSolicitudInvalida.Crear);
 
 builder.Services.AddEndpointsApiExplorer();
@@ -24,13 +24,14 @@ builder.Services.AddSwaggerGen(opciones =>
     opciones.IncludeXmlComments(xml);
 });
 
-// Los orígenes permitidos se configuran sin recompilar, por ejemplo el dominio de Vercel.
+// Orígenes permitidos en appsettings (ej. el dominio de Vercel).
 var origenes = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(opciones => opciones.AddPolicy(PoliticaCors, politica =>
     politica.WithOrigins(origenes).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
 
+// Datos de prueba si la base está vacía.
 using (var scope = app.Services.CreateScope())
 {
     await scope.ServiceProvider.GetRequiredService<ISeedDatos>().EjecutarAsync();

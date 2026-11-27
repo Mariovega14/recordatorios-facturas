@@ -11,18 +11,11 @@ public sealed class SeedOptions
 {
     public const string Seccion = "Seed";
 
-    /// <summary>
-    /// Correos de los 3 clientes de prueba. Se pueden cambiar para recibir los recordatorios.
-    /// Empieza vacío a propósito: el binder de configuración agrega a los arrays en vez de reemplazarlos,
-    /// así que un valor por defecto aquí dejaría los correos configurados detrás de los de ejemplo.
-    /// </summary>
+    // Va vacío porque el binder suma los valores del array en vez de reemplazarlos.
     public string[] Correos { get; set; } = [];
 }
 
-/// <summary>
-/// Crea los índices y, si la base está vacía, inserta 3 clientes con facturas que cubren los 4 estados.
-/// Los vencimientos son relativos a hoy, para que la primera revisión automática ya tenga avisos que enviar.
-/// </summary>
+// Crea los índices y, si la base está vacía, 3 clientes de prueba con sus facturas.
 internal sealed class SeedDatos(
     MongoContexto contexto, IOptions<SeedOptions> opciones, IReloj reloj, ILogger<SeedDatos> logger) : ISeedDatos
 {
@@ -44,8 +37,7 @@ internal sealed class SeedDatos(
             NuevoCliente("Tecnología Caribe S.A.", correos.ElementAtOrDefault(2) ?? "cliente3@example.com"),
         };
 
-        // Días para vencer, contados desde hoy. Con la política (1 día antes y día del vencimiento),
-        // la primera revisión avanza FAC-1001, FAC-2001 y FAC-3001. Las activas y desactivadas no se tocan.
+        // Vencimientos relativos a hoy (en días).
         var hoy = reloj.Hoy;
         var facturas = new[]
         {
@@ -75,7 +67,7 @@ internal sealed class SeedDatos(
             new CreateIndexModel<FacturaDocumento>(Builders<FacturaDocumento>.IndexKeys.Ascending(f => f.ClienteId)),
             cancellationToken: cancellationToken);
 
-        // La revisión diaria busca por estado y fecha de vencimiento.
+        // Para la revisión diaria.
         await contexto.Facturas.Indexes.CreateOneAsync(
             new CreateIndexModel<FacturaDocumento>(Builders<FacturaDocumento>.IndexKeys
                 .Ascending(f => f.Estado)

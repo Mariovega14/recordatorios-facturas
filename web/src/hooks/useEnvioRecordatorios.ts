@@ -3,7 +3,7 @@ import { useFacturasApi } from '../api/FacturasApiContext';
 import type { ResultadoCliente } from '../api/tipos';
 import { mensajeDeError } from '../errores';
 
-/** Qué se está ejecutando: envío a todos, envío de una factura, revisión de vencimientos o nada. */
+// Lo que se está enviando ahora (null = nada).
 export type EnvioEnCurso =
   | { tipo: 'todos' }
   | { tipo: 'factura'; facturaId: string }
@@ -12,7 +12,7 @@ export type EnvioEnCurso =
 
 export interface EnvioRecordatorios {
   enCurso: EnvioEnCurso;
-  /** Qué produjo los resultados mostrados, para explicarlos bien (por ejemplo, revisión sin avisos). */
+  // Qué acción generó los resultados.
   origen: NonNullable<EnvioEnCurso>['tipo'] | null;
   resultados: ResultadoCliente[] | null;
   error: string | null;
@@ -21,7 +21,7 @@ export interface EnvioRecordatorios {
   revisarVencimientos: () => Promise<void>;
 }
 
-/** Envía recordatorios (a todos, a una factura o los que tocan por vencimiento) y refresca los datos al terminar. */
+// Envía recordatorios y luego refresca la tabla.
 export function useEnvioRecordatorios(alTerminar: () => Promise<void> | void): EnvioRecordatorios {
   const api = useFacturasApi();
   const [enCurso, setEnCurso] = useState<EnvioEnCurso>(null);

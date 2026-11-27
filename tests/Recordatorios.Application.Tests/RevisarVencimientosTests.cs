@@ -4,10 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.Tests;
 
-/// <summary>
-/// Calendario de la política: 1 día antes del vencimiento, primer recordatorio pasa a segundo;
-/// el día del vencimiento, segundo recordatorio pasa a desactivado. Las demás facturas no se tocan.
-/// </summary>
+// 1 día antes: primer -> segundo. Día del vencimiento: segundo -> desactivado.
 public class RevisarVencimientosTests
 {
     private static readonly DateTime Vencimiento = new(2026, 12, 10);
@@ -163,7 +160,7 @@ public class RevisarVencimientosTests
     [Fact]
     public async Task UnaPoliticaDistinta_SeAplicaSinModificarElCasoDeUso()
     {
-        // Abierto/cerrado: otra tabla (aquí, avisar 5 días antes) cambia el comportamiento sin tocar RevisarVencimientos.
+        // Otra tabla (avisar 5 días antes) sin tocar RevisarVencimientos.
         var avisoAnticipado = new PoliticaDeTransicion(
         [
             new TransicionDeEstado(EstadoFactura.PrimerRecordatorio, EstadoFactura.SegundoRecordatorio,

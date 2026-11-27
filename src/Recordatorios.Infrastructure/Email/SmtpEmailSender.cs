@@ -27,10 +27,7 @@ internal sealed class SmtpEmailSender(IOptions<SmtpOptions> opciones) : IEmailSe
         await smtp.DisconnectAsync(true, cancellationToken);
     }
 
-    /// <summary>
-    /// multipart/alternative con texto plano y HTML, ambos en UTF-8 explícito
-    /// para que las tildes y la ñ lleguen bien en cualquier cliente de correo.
-    /// </summary>
+    // Texto y HTML en UTF-8 para que las tildes lleguen bien.
     private static MimeEntity CrearCuerpo(Correo correo)
     {
         var texto = new TextPart("plain");

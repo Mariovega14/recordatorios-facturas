@@ -12,9 +12,9 @@ import { useFacturas } from './hooks/useFacturas';
 const fechaDeHoy = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 
 export default function App() {
-  // Una sola fuente de datos: GET /api/facturas alimenta indicadores, panel y tabla a la vez.
+  // Un solo GET alimenta tarjetas, panel y tabla.
   const datos = useFacturas();
-  // Enviar un recordatorio solo cambia facturas: se refresca solo /api/facturas.
+  // Después de enviar solo se refrescan las facturas.
   const envio = useEnvioRecordatorios(datos.refrescarFacturas);
   const [clienteRecienCreadoId, setClienteRecienCreadoId] = useState('');
 
@@ -93,7 +93,7 @@ export default function App() {
             <FormularioCliente
               onCreado={async (cliente) => {
                 setClienteRecienCreadoId(cliente.id);
-                // Un cliente nuevo no tiene facturas: solo cambia la lista de clientes.
+                // Un cliente nuevo no trae facturas, basta con recargar clientes.
                 await datos.refrescarClientes();
               }}
             />

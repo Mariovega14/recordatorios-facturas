@@ -8,7 +8,7 @@ namespace Recordatorios.Api.Controllers;
 [Route("api/recordatorios")]
 public sealed class RecordatoriosController(ProcesarRecordatorios procesarRecordatorios) : ControllerBase
 {
-    /// <summary>Ejecuta el proceso de recordatorios para todos los clientes.</summary>
+    /// <summary>Envía los recordatorios de todos los clientes.</summary>
     [HttpPost]
     public async Task<RespuestaApi<IReadOnlyList<ResultadoCliente>>> ProcesarTodos(CancellationToken cancellationToken) =>
         RespuestaApi<IReadOnlyList<ResultadoCliente>>.Ok(await procesarRecordatorios.EjecutarParaTodosAsync(cancellationToken));

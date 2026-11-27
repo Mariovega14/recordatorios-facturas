@@ -8,22 +8,18 @@ import type {
   ResultadoCliente,
 } from './tipos';
 
-/** Permite cancelar una petición que ya no se necesita. */
+// Para cancelar peticiones que ya no sirven.
 export interface OpcionesPeticion {
   signal?: AbortSignal;
 }
 
-/**
- * Lo que la interfaz necesita del backend. Los componentes dependen de este contrato,
- * no de fetch, por eso en los tests se reemplaza por una implementación falsa.
- */
+// Lo que la pantalla necesita del backend. En los tests se usa FakeFacturasApi.
 export interface FacturasApi {
   listarClientes(opciones?: OpcionesPeticion): Promise<Cliente[]>;
-  /** Una sola llamada trae la tabla (filtrada por la API) y el resumen global de la página. */
+  // Trae la tabla y el resumen en una sola llamada.
   listarFacturas(filtros?: FiltrosFacturas, opciones?: OpcionesPeticion): Promise<ResultadoBusqueda>;
   enviarRecordatorioATodos(): Promise<ResultadoCliente[]>;
   enviarRecordatorio(facturaId: string): Promise<ResultadoCliente>;
-  /** Ejecuta ahora la revisión automática de vencimientos (la misma que corre cada día). */
   revisarVencimientos(): Promise<ResultadoCliente[]>;
   crearCliente(cliente: NuevoCliente): Promise<Cliente>;
   crearFactura(clienteId: string, factura: NuevaFactura): Promise<FacturaCreada>;

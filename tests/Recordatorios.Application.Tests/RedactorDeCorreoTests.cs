@@ -60,7 +60,7 @@ public class RedactorDeCorreoTests
     [Fact]
     public void SiElProximoPasoYaDeberiaHaberOcurrido_DiceEnLaProximaRevision()
     {
-        // Envío manual de una factura en primer recordatorio que ya venció: la desactivación "tocaba" en el pasado.
+        // Factura ya vencida: la fecha de desactivación quedó en el pasado.
         var correo = Redactar(EstadoFactura.PrimerRecordatorio, Vencimiento.AddDays(3));
 
         Assert.Contains("venció hace 3 días", correo.CuerpoTexto);

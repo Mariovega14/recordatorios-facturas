@@ -1,10 +1,6 @@
 namespace Recordatorios.Domain;
 
-/// <summary>
-/// Política de recordatorios expresada como tabla. Solo se revisan los estados del enunciado:
-/// "primerrecordatorio" pasa a "segundorecordatorio" y "segundorecordatorio" pasa a "desactivado".
-/// Agregar o mover un paso es cambiar una fila, sin modificar los casos de uso.
-/// </summary>
+// Los pasos están en una tabla; para agregar uno basta con otra fila.
 public sealed class PoliticaDeTransicion : IPoliticaDeTransicion
 {
     public static IReadOnlyList<TransicionDeEstado> TablaDelEnunciado { get; } =

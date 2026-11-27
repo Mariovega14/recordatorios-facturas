@@ -9,6 +9,7 @@ interface Props {
   onEnviarRecordatorio: (facturaId: string) => void;
 }
 
+// En el celular se ve como fichas (ver data-etiqueta en el CSS).
 export function TablaFacturas({ facturas, envioEnCurso, onEnviarRecordatorio }: Props) {
   if (facturas.length === 0) {
     return <p className="vacio">No hay facturas para mostrar.</p>;

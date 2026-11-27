@@ -1,6 +1,6 @@
 namespace Recordatorios.Api.Contratos;
 
-/// <summary>Forma única de todas las respuestas de la API, con éxito o con error.</summary>
+// Todas las respuestas usan este formato.
 public sealed record RespuestaApi<T>(bool Exito, T? Datos, string? Error)
 {
     public static RespuestaApi<T> Ok(T datos) => new(true, datos, null);

@@ -13,7 +13,7 @@ const clientes: Cliente[] = [
 
 const base = { fechaEmision: '2026-11-01T00:00:00Z', puedeAvanzar: true };
 
-// f1 vence mañana (le toca el segundo recordatorio), f2 es activa (fuera del proceso) y f3 vence hoy (se desactiva).
+// f1 vence mañana, f2 está activa y f3 vence hoy.
 const facturas: Factura[] = [
   { ...base, id: 'f1', clienteId: 'c1', clienteNombre: 'Comercial Andina', numero: 'FAC-1001', valor: 1000, fechaVencimiento: '2026-12-02T00:00:00Z', diasParaVencer: 1, estado: 'primerrecordatorio' },
   { ...base, id: 'f2', clienteId: 'c1', clienteNombre: 'Comercial Andina', numero: 'FAC-1002', valor: 2000, fechaVencimiento: '2026-12-11T00:00:00Z', diasParaVencer: 10, estado: 'activo', puedeAvanzar: false },
@@ -57,7 +57,7 @@ describe('Pantalla de recordatorios de facturas', () => {
 
     await userEvent.selectOptions(within(buscador).getByLabelText('Estado'), 'activo');
 
-    // Elegir un filtro no filtra nada por sí solo: el frontend no filtra.
+    // Sin pulsar Buscar no cambia nada.
     expect(filasDeLaTabla()).toHaveLength(3);
 
     await userEvent.click(within(buscador).getByRole('button', { name: 'Buscar' }));
@@ -66,7 +66,7 @@ describe('Pantalla de recordatorios de facturas', () => {
     expect(api.busquedas[api.busquedas.length - 1]).toEqual({ clienteId: '', estado: 'activo' });
     expect(screen.getByText('FAC-1002')).toBeInTheDocument();
     expect(screen.queryByText('FAC-1001')).not.toBeInTheDocument();
-    // El resumen sigue mostrando el total de todas las facturas.
+    // El resumen no depende del filtro.
     expect(screen.getByTestId('cantidad-primerrecordatorio')).toHaveTextContent('1');
   });
 
@@ -143,7 +143,7 @@ describe('Pantalla de recordatorios de facturas', () => {
 
     expect(screen.getByRole('button', { name: 'Enviar recordatorio de la factura FAC-1001' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Enviar recordatorio de la factura FAC-2001' })).toBeInTheDocument();
-    // Activa y desactivada: fuera del proceso, sin botón.
+    // Activa y desactivada no tienen botón.
     expect(screen.queryByRole('button', { name: 'Enviar recordatorio de la factura FAC-1002' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Enviar recordatorio de la factura FAC-2009' })).not.toBeInTheDocument();
   });

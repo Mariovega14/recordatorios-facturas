@@ -12,21 +12,20 @@ public sealed record FacturaResumen(
     decimal Valor,
     DateTime FechaEmision,
     DateTime FechaVencimiento,
-    int DiasParaVencer, // según la zona horaria del negocio; negativo si ya venció
+    int DiasParaVencer,
     string Estado,
-    bool PuedeAvanzar); // tiene un siguiente paso: se le puede enviar un recordatorio manual
+    bool PuedeAvanzar); // true si se le puede enviar recordatorio
 
-/// <summary>Conteos globales de todas las facturas, sin importar los filtros de la búsqueda.</summary>
+// Conteos de todas las facturas, no dependen del filtro.
 public sealed record ResumenGlobal(
     int Total,
     IReadOnlyDictionary<string, int> PorEstado,
     int Pendientes,
     int ClientesConPendientes);
 
-/// <summary>Todo lo que la pantalla necesita en una sola respuesta: la tabla filtrada y el resumen global.</summary>
 public sealed record ResultadoBusquedaFacturas(IReadOnlyList<FacturaResumen> Facturas, ResumenGlobal Resumen);
 
-/// <summary>Lectura de las facturas con el nombre de su cliente, y resumen por estado, para la interfaz.</summary>
+// Datos de la pantalla principal: facturas filtradas + resumen, en una sola consulta.
 public sealed class ObtenerResumenFacturas(
     IClienteRepository clientes,
     IFacturaRepository facturas,
@@ -44,7 +43,7 @@ public sealed class ObtenerResumenFacturas(
             throw new ValidacionException($"El estado debe ser uno de: {string.Join(", ", EstadoFactura.Todos)}.");
         }
 
-        // Las 3 consultas son independientes: se lanzan a la vez.
+        // Las 3 consultas van en paralelo.
         var tareaClientes = clientes.ObtenerTodosAsync(cancellationToken);
         var tareaFacturas = facturas.BuscarAsync(clienteId, estado, cancellationToken);
         var tareaConteos = facturas.ContarPorEstadoAsync(cancellationToken);
@@ -75,14 +74,13 @@ public sealed class ObtenerResumenFacturas(
 
     private ResumenGlobal CalcularResumen(IReadOnlyList<ConteoPorEstado> conteos)
     {
-        // Todos los estados conocidos aparecen, aunque tengan 0 facturas.
+        // Se incluyen los estados con 0 facturas.
         var porEstado = EstadoFactura.Todos.ToDictionary(e => e, _ => 0);
         foreach (var conteo in conteos)
         {
             porEstado[conteo.Estado] = conteo.Cantidad;
         }
 
-        // Qué cuenta como "pendiente" lo decide la política del dominio, no la interfaz.
         var pendientes = conteos.Where(c => politica.RequiereRecordatorio(c.Estado)).ToList();
 
         return new ResumenGlobal(

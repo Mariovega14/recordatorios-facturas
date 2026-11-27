@@ -60,7 +60,7 @@ internal sealed class MongoFacturaRepository(MongoContexto contexto) : IFacturaR
 
     public async Task<IReadOnlyList<ConteoPorEstado>> ContarPorEstadoAsync(CancellationToken cancellationToken = default)
     {
-        // Un solo $group en MongoDB: cantidad por estado y clientes distintos, sin descargar las facturas.
+        // Se cuenta en Mongo para no traer todas las facturas.
         var pipeline = PipelineDefinition<FacturaDocumento, BsonDocument>.Create(
             new BsonDocument("$group", new BsonDocument
             {
@@ -104,7 +104,7 @@ internal sealed class MongoFacturaRepository(MongoContexto contexto) : IFacturaR
             return false;
         }
 
-        // Filtrar también por el estado anterior evita que dos ejecuciones simultáneas avancen la factura dos pasos.
+        // Se filtra por el estado anterior para no avanzar dos veces si corren dos procesos a la vez.
         var filtro = Filtro.Eq(f => f.Id, objectId) & Filtro.Eq(f => f.Estado, estadoAnterior);
         var cambio = Builders<FacturaDocumento>.Update
             .Set(f => f.Estado, factura.Estado)
@@ -114,6 +114,6 @@ internal sealed class MongoFacturaRepository(MongoContexto contexto) : IFacturaR
         return resultado.ModifiedCount == 1;
     }
 
-    /// <summary>Las fechas de negocio se guardan como medianoche UTC del día calendario.</summary>
+    // Medianoche UTC del día.
     private static DateTime ComoDiaUtc(DateTime fecha) => DateTime.SpecifyKind(fecha.Date, DateTimeKind.Utc);
 }

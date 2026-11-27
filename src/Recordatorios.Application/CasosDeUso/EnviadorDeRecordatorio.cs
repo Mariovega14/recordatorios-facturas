@@ -17,10 +17,8 @@ public sealed record ResultadoCliente(
     string ClienteNombre,
     IReadOnlyList<ResultadoFactura> Facturas);
 
-/// <summary>
-/// Envía el recordatorio de una factura y, solo si el correo salió, registra el aviso en la factura y lo persiste.
-/// Lo usan tanto los envíos manuales como la revisión automática de vencimientos.
-/// </summary>
+// Envía el correo de una factura y, si salió bien, cambia el estado.
+// Lo usan el envío manual y la revisión diaria.
 public sealed class EnviadorDeRecordatorio(
     IFacturaRepository facturas,
     IEmailSender emailSender,
@@ -43,6 +41,7 @@ public sealed class EnviadorDeRecordatorio(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            // Si el correo falla la factura no se toca.
             return SinCambio(factura, correoEnviado: false, $"No se pudo enviar el correo: {ex.Message}");
         }
 

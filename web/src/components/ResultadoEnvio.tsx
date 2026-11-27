@@ -4,11 +4,11 @@ import { EstadoBadge } from './EstadoBadge';
 interface Props {
   resultados: ResultadoCliente[] | null;
   error: string | null;
-  /** Si el resultado viene de la revisión de vencimientos, el mensaje "sin avisos" se explica distinto. */
+  // Cambia el texto cuando no hubo avisos en la revisión.
   esRevision?: boolean;
 }
 
-/** Muestra qué pasó en el último envío: correos enviados, cambios de estado y errores. */
+// Resultado del último envío.
 export function ResultadoEnvio({ resultados, error, esRevision = false }: Props) {
   if (error) {
     return (

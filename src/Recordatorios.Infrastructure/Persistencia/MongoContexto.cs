@@ -3,7 +3,7 @@ using MongoDB.Driver;
 
 namespace Recordatorios.Infrastructure.Persistencia;
 
-/// <summary>Punto único de acceso a las 2 colecciones de la base.</summary>
+// Acceso a las colecciones.
 internal sealed class MongoContexto
 {
     public MongoContexto(IOptions<MongoDbOptions> opciones)

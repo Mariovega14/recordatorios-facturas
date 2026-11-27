@@ -5,7 +5,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-/// <summary>Permite que quien prueba la aplicación se registre con su propio correo.</summary>
+// Para que quien pruebe la app se registre con su propio correo.
 public sealed class CrearCliente(IClienteRepository clientes)
 {
     public async Task<Cliente> EjecutarAsync(string? nombre, string? email, CancellationToken cancellationToken = default)

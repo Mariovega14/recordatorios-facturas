@@ -3,11 +3,8 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-/// <summary>
-/// Revisión automática diaria de las facturas en primer o segundo recordatorio: según los días que faltan para
-/// el vencimiento, envía el aviso que corresponde y avanza un paso. Nunca envía más de un aviso por factura al día,
-/// así que ejecutarla varias veces es seguro.
-/// </summary>
+// Revisión diaria: avanza las facturas según los días que faltan para vencer.
+// Máximo un aviso por factura al día, así que se puede correr varias veces.
 public sealed class RevisarVencimientos(
     IClienteRepository clientes,
     IFacturaRepository facturas,
@@ -19,7 +16,7 @@ public sealed class RevisarVencimientos(
     {
         var hoy = reloj.Hoy;
 
-        // La base devuelve solo las candidatas; la política decide cuáles avanzan de verdad.
+        // Mongo filtra lo grueso y la política decide.
         var candidatas = await facturas.ObtenerCandidatasARevisionAsync(
             politica.EstadosEnRecordatorio,
             venceHasta: hoy.AddDays(politica.MaximoDiasDeAnticipacion),

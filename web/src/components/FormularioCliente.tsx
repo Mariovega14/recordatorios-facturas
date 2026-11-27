@@ -3,7 +3,7 @@ import { useFacturasApi } from '../api/FacturasApiContext';
 import type { Cliente } from '../api/tipos';
 import { mensajeDeError } from '../errores';
 
-/** Permite que quien prueba se registre con su propio correo para recibir los recordatorios. */
+// Para probar con un correo propio.
 export function FormularioCliente({ onCreado }: { onCreado: (cliente: Cliente) => Promise<void> | void }) {
   const api = useFacturasApi();
   const [nombre, setNombre] = useState('');

@@ -8,16 +8,13 @@ interface Props {
 
 const plural = (n: number, singular: string, varios: string) => `${n} ${n === 1 ? singular : varios}`;
 
-/** Los pasos del calendario de cobro, tal como los define la política del backend. */
+// Igual que la política del backend.
 const PASOS = [
   { cuando: '1 día antes del vencimiento', que: 'Primer → segundo recordatorio' },
   { cuando: 'Día del vencimiento', que: 'Segundo recordatorio → desactivada' },
 ];
 
-/**
- * Acciones globales: la revisión de vencimientos (la misma que corre sola cada día)
- * y el envío manual a todas las facturas en recordatorio, con confirmación.
- */
+// Calendario de avisos y botón "Enviar recordatorio a todos".
 export function PanelProceso({ resumen, envio }: Props) {
   const pendientes = resumen?.pendientes ?? 0;
   const clientes = resumen?.clientesConPendientes ?? 0;

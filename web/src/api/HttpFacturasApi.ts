@@ -15,7 +15,7 @@ interface RespuestaApi<T> {
   error: string | null;
 }
 
-/** Implementación de FacturasApi que habla con la API .NET por HTTP. */
+// Implementación real con fetch.
 export class HttpFacturasApi implements FacturasApi {
   private readonly baseUrl: string;
 
@@ -65,7 +65,7 @@ export class HttpFacturasApi implements FacturasApi {
         signal: opciones?.signal,
       });
     } catch (e) {
-      // Una petición cancelada a propósito no es un error de conexión.
+      // Cancelada a propósito, no es error de conexión.
       if (opciones?.signal?.aborted) throw e;
       throw new Error('No se pudo conectar con la API. Verifica que esté en ejecución.');
     }

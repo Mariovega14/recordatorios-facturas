@@ -2,6 +2,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.Abstracciones;
 
+// Implementado en Infrastructure con MongoDB.
 public interface IFacturaRepository
 {
     Task<Factura?> ObtenerPorIdAsync(string id, CancellationToken cancellationToken = default);
@@ -10,22 +11,15 @@ public interface IFacturaRepository
 
     Task<IReadOnlyList<Factura>> BuscarAsync(string? clienteId, string? estado, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Facturas que la revisión automática podría avanzar hoy: en alguno de <paramref name="estados"/>,
-    /// que vencen a más tardar <paramref name="venceHasta"/> y que no recibieron aviso el día <paramref name="hoy"/>.
-    /// </summary>
+    // Facturas en esos estados, que vencen hasta venceHasta y que no se avisaron hoy.
     Task<IReadOnlyList<Factura>> ObtenerCandidatasARevisionAsync(
         IReadOnlyCollection<string> estados, DateTime venceHasta, DateTime hoy, CancellationToken cancellationToken = default);
 
-    /// <summary>Cuántas facturas hay en cada estado y de qué clientes, sin traer las facturas completas.</summary>
     Task<IReadOnlyList<ConteoPorEstado>> ContarPorEstadoAsync(CancellationToken cancellationToken = default);
 
     Task<Factura> CrearAsync(NuevaFactura factura, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Persiste el estado y el día del último aviso de la factura, solo si en la base sigue en
-    /// <paramref name="estadoAnterior"/>. Devuelve false si otro proceso ya la cambió, lo que evita avanzarla dos pasos.
-    /// </summary>
+    // Solo guarda si la factura sigue en estadoAnterior. Devuelve false si otro proceso ya la cambió.
     Task<bool> GuardarAvisoAsync(Factura factura, string estadoAnterior, CancellationToken cancellationToken = default);
 }
 

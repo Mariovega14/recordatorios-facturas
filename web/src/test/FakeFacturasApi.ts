@@ -12,16 +12,15 @@ import {
   type ResultadoCliente,
 } from '../api/tipos';
 
-/** Siguiente paso desde cada estado en recordatorio, como la política del backend. */
+// Igual que la política del backend.
 const SIGUIENTE = {
   primerrecordatorio: 'segundorecordatorio',
   segundorecordatorio: 'desactivado',
 } as const;
 
-/** Días antes del vencimiento en que la revisión automática dispara cada paso. */
 const UMBRAL_DIAS = { primerrecordatorio: 1, segundorecordatorio: 0 } as const;
 
-/** Implementación en memoria de FacturasApi para los tests. Simula la regla de transición de la API. */
+// API falsa en memoria para los tests.
 export class FakeFacturasApi implements FacturasApi {
   clientes: Cliente[];
   facturas: Factura[];
@@ -32,7 +31,7 @@ export class FakeFacturasApi implements FacturasApi {
     this.facturas = [...facturas];
   }
 
-  /** Cuántas veces se llamó a GET /api/clientes, para comprobar que no se repiten peticiones. */
+  // Para comprobar que no se repiten peticiones.
   llamadasClientes = 0;
 
   async listarClientes() {
@@ -41,10 +40,9 @@ export class FakeFacturasApi implements FacturasApi {
     return [...this.clientes];
   }
 
-  /** Filtros de cada llamada a GET /api/facturas: su largo es el número de peticiones. */
+  // Una entrada por cada GET /api/facturas.
   busquedas: (FiltrosFacturas | undefined)[] = [];
 
-  /** Simula la API real: filtra la tabla y calcula el resumen global sin filtros. */
   async listarFacturas(filtros?: FiltrosFacturas): Promise<ResultadoBusqueda> {
     this.busquedas.push(filtros);
     this.fallarSiCorresponde();
@@ -69,16 +67,13 @@ export class FakeFacturasApi implements FacturasApi {
     };
   }
 
-  /** Ids de factura de cada envío individual, para comprobar qué se envió. */
   enviosIndividuales: string[] = [];
 
-  /** Envío masivo del enunciado: solo facturas en primer o segundo recordatorio. */
   async enviarRecordatorioATodos() {
     this.fallarSiCorresponde();
     return this.clientes.map((c) => this.procesar(c, (f) => estaPendiente(f.estado)));
   }
 
-  /** Envío manual de una factura en primer o segundo recordatorio: avanza un paso. */
   async enviarRecordatorio(facturaId: string) {
     this.fallarSiCorresponde();
     this.enviosIndividuales.push(facturaId);
@@ -90,7 +85,7 @@ export class FakeFacturasApi implements FacturasApi {
   llamadasRevision = 0;
   private avisadasHoy = new Set<string>();
 
-  /** Simula la revisión diaria: avanza las facturas cuyo día llegó, máximo un aviso por factura. */
+  // Revisión diaria: máximo un aviso por factura.
   async revisarVencimientos() {
     this.llamadasRevision++;
     this.fallarSiCorresponde();

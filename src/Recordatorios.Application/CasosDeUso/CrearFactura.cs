@@ -4,7 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-/// <summary>Permite que quien prueba la aplicación cree facturas para su cliente.</summary>
+// Crea una factura para un cliente existente.
 public sealed class CrearFactura(IClienteRepository clientes, IFacturaRepository facturas, IReloj reloj)
 {
     public async Task<Factura> EjecutarAsync(
@@ -27,7 +27,7 @@ public sealed class CrearFactura(IClienteRepository clientes, IFacturaRepository
             throw new ValidacionException("El valor debe ser mayor que cero.");
         }
 
-        // Se permiten fechas pasadas a propósito: así quien prueba ve el flujo de vencimiento de inmediato.
+        // Se aceptan fechas pasadas para poder probar el vencimiento sin esperar.
         if (fechaVencimiento is null || fechaVencimiento.Value.Year < 2000)
         {
             throw new ValidacionException("La fecha de vencimiento es obligatoria.");

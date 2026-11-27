@@ -25,15 +25,12 @@ public sealed class FakeClienteRepository : IClienteRepository
     }
 }
 
-/// <summary>
-/// Repositorio en memoria. Como una base de datos real, entrega copias: un cambio en la entidad
-/// solo queda guardado si el caso de uso llama a <see cref="GuardarAvisoAsync"/>.
-/// </summary>
+// Devuelve copias, como una base real: si no se llama a GuardarAvisoAsync el cambio se pierde.
 public sealed class FakeFacturaRepository : IFacturaRepository
 {
     private readonly List<Factura> _guardadas = [];
 
-    /// <summary>Simula que otro proceso cambió la factura justo antes de guardarla.</summary>
+    // Otro proceso cambia la factura antes de guardar.
     public bool SimularCambioConcurrente { get; set; }
 
     public void Agregar(Factura factura) => _guardadas.Add(Copia(factura));
@@ -95,7 +92,7 @@ public sealed class FakeFacturaRepository : IFacturaRepository
         new(f.Id, f.ClienteId, f.Numero, f.Valor, f.FechaEmision, f.FechaVencimiento, f.Estado, f.FechaUltimoAviso);
 }
 
-/// <summary>Reloj que el test pone en el día que quiera y puede adelantar.</summary>
+// Reloj que se puede mover de día.
 public sealed class FakeReloj(DateTime hoy) : IReloj
 {
     public DateTime Hoy { get; private set; } = hoy.Date;
@@ -123,7 +120,7 @@ public sealed class FakeEmailSender : IEmailSender
     }
 }
 
-/// <summary>Arma los objetos reales de Application con dependencias falsas, igual que el contenedor de DI.</summary>
+// Arma las clases reales con dependencias falsas.
 public static class Componer
 {
     public static EnviadorDeRecordatorio Enviador(

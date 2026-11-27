@@ -20,7 +20,7 @@ public class ProcesarRecordatoriosTests
             _clientes, _facturas, Componer.Enviador(_facturas, _email, _reloj), new PoliticaDeTransicion());
     }
 
-    // El envío manual no depende de la fecha: la factura vence lejos y aun así se procesa.
+    // Vence lejos, pero el envío manual no mira la fecha.
     private void AgregarFactura(string id, string estado, string clienteId = "c1") =>
         _facturas.Agregar(new Factura(
             id, clienteId, $"FAC-{id}", 100m, new DateTime(2026, 11, 1), new DateTime(2027, 1, 31), estado));
@@ -145,7 +145,7 @@ public class ProcesarRecordatoriosTests
     [Fact]
     public async Task ElEnvioManual_NoDependeDeLaFechaDeVencimiento()
     {
-        // La factura vence dentro de dos meses y aun así el envío manual la procesa.
+        // Vence en dos meses.
         AgregarFactura("f1", EstadoFactura.SegundoRecordatorio);
 
         await _casoDeUso.EjecutarParaFacturaAsync("f1");
