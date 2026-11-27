@@ -20,11 +20,11 @@ public class ObtenerResumenFacturasTests
         Agregar("f2", "c1", EstadoFactura.Activo, venceEnDias: 10);
         Agregar("f3", "c2", EstadoFactura.Activo, venceEnDias: 5);
         Agregar("f4", "c2", EstadoFactura.SegundoRecordatorio, venceEnDias: 0);
-        _casoDeUso = new ObtenerResumenFacturas(_clientes, _facturas, new FakeReloj(Hoy));
+        _casoDeUso = new ObtenerResumenFacturas(_clientes, _facturas, new PoliticaDeTransicion(), new FakeReloj(Hoy));
     }
 
     private void Agregar(string id, string clienteId, string estado, int venceEnDias) =>
-        _facturas.Facturas.Add(new Factura(
+        _facturas.Agregar(new Factura(
             id, clienteId, $"FAC-{id[1..]}", 10m, Hoy.AddDays(-30), Hoy.AddDays(venceEnDias), estado));
 
     [Fact]
@@ -40,14 +40,15 @@ public class ObtenerResumenFacturasTests
     [Fact]
     public async Task CadaFacturaTraeSusDiasParaVencer_YSiPuedeAvanzar()
     {
-        _facturas.Facturas.Add(new Factura("f5", "c1", "FAC-5", 10m, Hoy.AddDays(-60), Hoy.AddDays(-3), EstadoFactura.Desactivado));
+        _facturas.Agregar(new Factura("f5", "c1", "FAC-5", 10m, Hoy.AddDays(-60), Hoy.AddDays(-3), EstadoFactura.Desactivado));
 
         var facturas = (await _casoDeUso.EjecutarAsync(null, null)).Facturas;
 
         Assert.Equal(1, facturas.Single(f => f.Id == "f1").DiasParaVencer);
         Assert.Equal(0, facturas.Single(f => f.Id == "f4").DiasParaVencer);
         Assert.Equal(-3, facturas.Single(f => f.Id == "f5").DiasParaVencer);
-        Assert.True(facturas.Single(f => f.Id == "f2").PuedeAvanzar);
+        Assert.True(facturas.Single(f => f.Id == "f1").PuedeAvanzar);
+        Assert.False(facturas.Single(f => f.Id == "f2").PuedeAvanzar); // activa: fuera del proceso
         Assert.False(facturas.Single(f => f.Id == "f5").PuedeAvanzar);
     }
 

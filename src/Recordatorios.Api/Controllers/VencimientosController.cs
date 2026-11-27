@@ -6,14 +6,14 @@ namespace Recordatorios.Api.Controllers;
 
 [ApiController]
 [Route("api/vencimientos")]
-public sealed class VencimientosController : ControllerBase
+public sealed class VencimientosController(RevisarVencimientos revisarVencimientos) : ControllerBase
 {
     /// <summary>
-    /// Revisión automática: envía los avisos que tocan hoy según los días para el vencimiento.
-    /// La llama el cron diario y el botón "Revisar vencimientos ahora". Envía máximo un aviso por factura al día.
+    /// Revisión automática: envía los avisos que tocan hoy a las facturas en primer o segundo recordatorio,
+    /// según los días para el vencimiento. La llama el cron diario y el botón "Revisar vencimientos ahora".
+    /// Envía máximo un aviso por factura al día.
     /// </summary>
     [HttpPost("revisar")]
-    public async Task<RespuestaApi<IReadOnlyList<ResultadoCliente>>> Revisar(
-        [FromServices] RevisarVencimientos casoDeUso, CancellationToken cancellationToken) =>
-        RespuestaApi<IReadOnlyList<ResultadoCliente>>.Ok(await casoDeUso.EjecutarAsync(cancellationToken));
+    public async Task<RespuestaApi<IReadOnlyList<ResultadoCliente>>> Revisar(CancellationToken cancellationToken) =>
+        RespuestaApi<IReadOnlyList<ResultadoCliente>>.Ok(await revisarVencimientos.EjecutarAsync(cancellationToken));
 }

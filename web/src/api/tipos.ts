@@ -35,6 +35,17 @@ export interface Factura {
   puedeAvanzar: boolean;
 }
 
+/** Factura recién creada, tal como la devuelve POST /api/clientes/{id}/facturas. */
+export interface FacturaCreada {
+  id: string;
+  clienteId: string;
+  numero: string;
+  valor: number;
+  fechaEmision: string;
+  fechaVencimiento: string;
+  estado: EstadoFactura;
+}
+
 export interface ResultadoFactura {
   facturaId: string;
   numero: string;

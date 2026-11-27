@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Recordatorios.Domain;
 
 /// <summary>
@@ -13,6 +15,5 @@ public static class EstadoFactura
     public static IReadOnlyList<string> Todos { get; } =
         [Activo, PrimerRecordatorio, SegundoRecordatorio, Desactivado];
 
-    /// <summary>Los 2 estados que el enunciado manda revisar y que el envío masivo procesa.</summary>
-    public static IReadOnlyList<string> EnRecordatorio { get; } = [PrimerRecordatorio, SegundoRecordatorio];
+    public static bool EsValido([NotNullWhen(true)] string? estado) => estado is not null && Todos.Contains(estado);
 }

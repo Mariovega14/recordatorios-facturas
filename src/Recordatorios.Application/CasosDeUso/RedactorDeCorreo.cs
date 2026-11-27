@@ -8,11 +8,11 @@ namespace Recordatorios.Application.CasosDeUso;
 /// Arma el correo de recordatorio: qué pasó, cuándo vence la factura y qué sigue si no se paga.
 /// El formato de valor y fecha es fijo (es-CO) para que no dependa de la configuración regional del servidor.
 /// </summary>
-public static class RedactorDeCorreo
+public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
 {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-CO");
 
-    public static Correo Redactar(Cliente cliente, Factura factura, TransicionDeEstado transicion, DateTime hoy)
+    public Correo Redactar(Cliente cliente, Factura factura, TransicionDeEstado transicion, DateTime hoy)
     {
         var valor = FormatearValor(factura.Valor);
         var vencimiento = $"{FormatearFecha(factura.FechaVencimiento)} ({DescribirPlazo(factura.DiasParaVencer(hoy))})";
@@ -61,9 +61,9 @@ public static class RedactorDeCorreo
     /// Qué le pasará a la factura si no se paga: el paso que sigue después de este y el día en que ocurrirá,
     /// según la misma tabla de la política. Si no hay más pasos, es el último aviso.
     /// </summary>
-    public static string DescribirProximoPaso(Factura factura, TransicionDeEstado transicion, DateTime hoy)
+    public string DescribirProximoPaso(Factura factura, TransicionDeEstado transicion, DateTime hoy)
     {
-        var siguiente = PoliticaDeTransicion.ObtenerTransicion(transicion.EstadoSiguiente);
+        var siguiente = politica.ObtenerTransicion(transicion.EstadoSiguiente);
         if (siguiente is null)
         {
             return "Este es el último aviso para esta factura.";

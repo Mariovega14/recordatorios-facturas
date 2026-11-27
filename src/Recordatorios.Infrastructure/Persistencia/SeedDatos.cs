@@ -44,8 +44,8 @@ internal sealed class SeedDatos(
             NuevoCliente("Tecnología Caribe S.A.", correos.ElementAtOrDefault(2) ?? "cliente3@example.com"),
         };
 
-        // Días para vencer, contados desde hoy. Con la tabla de la política (2, 1 y 0 días antes),
-        // la primera revisión avanza FAC-1001, FAC-1002, FAC-2001 y FAC-3001, y deja quieta FAC-3002.
+        // Días para vencer, contados desde hoy. Con la política (1 día antes y día del vencimiento),
+        // la primera revisión avanza FAC-1001, FAC-2001 y FAC-3001. Las activas y desactivadas no se tocan.
         var hoy = reloj.Hoy;
         var facturas = new[]
         {

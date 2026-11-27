@@ -16,12 +16,13 @@ public class ProcesarRecordatoriosTests
     public ProcesarRecordatoriosTests()
     {
         _clientes.Clientes.Add(new Cliente("c1", "Ana", "ana@correo.com"));
-        _casoDeUso = new ProcesarRecordatorios(_clientes, _facturas, new EnviadorDeRecordatorio(_facturas, _email, _reloj));
+        _casoDeUso = new ProcesarRecordatorios(
+            _clientes, _facturas, Componer.Enviador(_facturas, _email, _reloj), new PoliticaDeTransicion());
     }
 
     // El envío manual no depende de la fecha: la factura vence lejos y aun así se procesa.
     private void AgregarFactura(string id, string estado, string clienteId = "c1") =>
-        _facturas.Facturas.Add(new Factura(
+        _facturas.Agregar(new Factura(
             id, clienteId, $"FAC-{id}", 100m, new DateTime(2026, 11, 1), new DateTime(2027, 1, 31), estado));
 
     [Fact]
@@ -128,26 +129,28 @@ public class ProcesarRecordatoriosTests
         Assert.Equal("Ana", resultado.ClienteNombre);
     }
 
-    [Fact]
-    public async Task ParaFactura_Desactivada_LanzaValidacion_YNoEnviaCorreo()
+    [Theory]
+    [InlineData(EstadoFactura.Activo)]
+    [InlineData(EstadoFactura.Desactivado)]
+    public async Task ParaFactura_FueraDeRecordatorio_LanzaValidacion_YNoEnviaCorreo(string estado)
     {
-        AgregarFactura("f1", EstadoFactura.Desactivado);
+        AgregarFactura("f1", estado);
 
         await Assert.ThrowsAsync<ValidacionException>(() => _casoDeUso.EjecutarParaFacturaAsync("f1"));
 
         Assert.Empty(_email.Enviados);
-        Assert.Equal(EstadoFactura.Desactivado, _facturas.EstadoDe("f1"));
+        Assert.Equal(estado, _facturas.EstadoDe("f1"));
     }
 
     [Fact]
-    public async Task ParaFactura_Activa_AvanzaAPrimerRecordatorio_AunqueNoSeaLaFecha()
+    public async Task ElEnvioManual_NoDependeDeLaFechaDeVencimiento()
     {
-        AgregarFactura("f1", EstadoFactura.Activo);
+        // La factura vence dentro de dos meses y aun así el envío manual la procesa.
+        AgregarFactura("f1", EstadoFactura.SegundoRecordatorio);
 
         await _casoDeUso.EjecutarParaFacturaAsync("f1");
 
-        Assert.Equal(EstadoFactura.PrimerRecordatorio, _facturas.EstadoDe("f1"));
-        Assert.Contains("Tu factura está próxima a vencer", Assert.Single(_email.Enviados).CuerpoTexto);
+        Assert.Equal(EstadoFactura.Desactivado, _facturas.EstadoDe("f1"));
     }
 
     [Fact]

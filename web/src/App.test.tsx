@@ -13,10 +13,10 @@ const clientes: Cliente[] = [
 
 const base = { fechaEmision: '2026-11-01T00:00:00Z', puedeAvanzar: true };
 
-// f1 vence mañana (le toca el segundo recordatorio), f2 vence en 10 días (nada todavía) y f3 vence hoy (se desactiva).
+// f1 vence mañana (le toca el segundo recordatorio), f2 es activa (fuera del proceso) y f3 vence hoy (se desactiva).
 const facturas: Factura[] = [
   { ...base, id: 'f1', clienteId: 'c1', clienteNombre: 'Comercial Andina', numero: 'FAC-1001', valor: 1000, fechaVencimiento: '2026-12-02T00:00:00Z', diasParaVencer: 1, estado: 'primerrecordatorio' },
-  { ...base, id: 'f2', clienteId: 'c1', clienteNombre: 'Comercial Andina', numero: 'FAC-1002', valor: 2000, fechaVencimiento: '2026-12-11T00:00:00Z', diasParaVencer: 10, estado: 'activo' },
+  { ...base, id: 'f2', clienteId: 'c1', clienteNombre: 'Comercial Andina', numero: 'FAC-1002', valor: 2000, fechaVencimiento: '2026-12-11T00:00:00Z', diasParaVencer: 10, estado: 'activo', puedeAvanzar: false },
   { ...base, id: 'f3', clienteId: 'c2', clienteNombre: 'Distribuidora del Valle', numero: 'FAC-2001', valor: 3000, fechaVencimiento: '2026-12-01T00:00:00Z', diasParaVencer: 0, estado: 'segundorecordatorio' },
 ];
 
@@ -125,7 +125,7 @@ describe('Pantalla de recordatorios de facturas', () => {
     expect(screen.getByTestId('cantidad-primerrecordatorio')).toHaveTextContent('0');
   });
 
-  it('el botón de enviar recordatorio aparece en toda factura con siguiente paso, y no en las desactivadas', async () => {
+  it('el botón de enviar recordatorio aparece solo en facturas en primer o segundo recordatorio', async () => {
     api.facturas.push({
       ...base,
       id: 'f9',
@@ -143,18 +143,9 @@ describe('Pantalla de recordatorios de facturas', () => {
 
     expect(screen.getByRole('button', { name: 'Enviar recordatorio de la factura FAC-1001' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Enviar recordatorio de la factura FAC-2001' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Enviar recordatorio de la factura FAC-1002' })).toBeInTheDocument();
+    // Activa y desactivada: fuera del proceso, sin botón.
+    expect(screen.queryByRole('button', { name: 'Enviar recordatorio de la factura FAC-1002' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Enviar recordatorio de la factura FAC-2009' })).not.toBeInTheDocument();
-  });
-
-  it('el envío manual de una factura activa la pasa a primer recordatorio aunque no le toque por fecha', async () => {
-    renderApp();
-    await screen.findByText('FAC-1002');
-
-    await userEvent.click(screen.getByRole('button', { name: 'Enviar recordatorio de la factura FAC-1002' }));
-
-    expect(await screen.findByText('Se envió 1 recordatorio y se actualizó el estado.')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByTestId('cantidad-primerrecordatorio')).toHaveTextContent('2'));
   });
 
   describe('vencimientos', () => {
@@ -209,7 +200,7 @@ describe('Pantalla de recordatorios de facturas', () => {
       await userEvent.click(within(form).getByRole('button', { name: 'Crear factura' }));
 
       await waitFor(() =>
-        expect(crear).toHaveBeenCalledWith('c1', expect.objectContaining({ fechaVencimiento: '2026-12-24', estado: 'activo' })),
+        expect(crear).toHaveBeenCalledWith('c1', expect.objectContaining({ fechaVencimiento: '2026-12-24', estado: 'primerrecordatorio' })),
       );
     });
   });

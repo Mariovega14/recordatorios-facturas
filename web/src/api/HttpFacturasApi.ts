@@ -1,7 +1,7 @@
 import type { FacturasApi, OpcionesPeticion } from './FacturasApi';
 import type {
   Cliente,
-  Factura,
+  FacturaCreada,
   FiltrosFacturas,
   NuevaFactura,
   NuevoCliente,
@@ -52,7 +52,7 @@ export class HttpFacturasApi implements FacturasApi {
   }
 
   crearFactura(clienteId: string, factura: NuevaFactura) {
-    return this.pedir<Factura>('POST', `/api/clientes/${encodeURIComponent(clienteId)}/facturas`, factura);
+    return this.pedir<FacturaCreada>('POST', `/api/clientes/${encodeURIComponent(clienteId)}/facturas`, factura);
   }
 
   private async pedir<T>(metodo: string, ruta: string, cuerpo?: unknown, opciones?: OpcionesPeticion): Promise<T> {

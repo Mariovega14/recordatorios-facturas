@@ -1,6 +1,6 @@
 import type {
   Cliente,
-  Factura,
+  FacturaCreada,
   FiltrosFacturas,
   NuevaFactura,
   NuevoCliente,
@@ -26,5 +26,5 @@ export interface FacturasApi {
   /** Ejecuta ahora la revisión automática de vencimientos (la misma que corre cada día). */
   revisarVencimientos(): Promise<ResultadoCliente[]>;
   crearCliente(cliente: NuevoCliente): Promise<Cliente>;
-  crearFactura(clienteId: string, factura: NuevaFactura): Promise<Factura>;
+  crearFactura(clienteId: string, factura: NuevaFactura): Promise<FacturaCreada>;
 }

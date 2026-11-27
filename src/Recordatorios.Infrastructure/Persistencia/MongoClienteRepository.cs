@@ -1,6 +1,7 @@
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Recordatorios.Application.Abstracciones;
+using Recordatorios.Application.Errores;
 using Recordatorios.Domain;
 
 namespace Recordatorios.Infrastructure.Persistencia;
@@ -33,7 +34,16 @@ internal sealed class MongoClienteRepository(MongoContexto contexto) : IClienteR
     public async Task<Cliente> CrearAsync(string nombre, string email, CancellationToken cancellationToken = default)
     {
         var documento = new ClienteDocumento { Id = ObjectId.GenerateNewId(), Nombre = nombre, Email = email };
-        await contexto.Clientes.InsertOneAsync(documento, cancellationToken: cancellationToken);
+        try
+        {
+            await contexto.Clientes.InsertOneAsync(documento, cancellationToken: cancellationToken);
+        }
+        catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            // Dos altas simultáneas con el mismo correo: el índice único rechaza la segunda.
+            throw new ValidacionException("Ya existe un cliente con ese correo.");
+        }
+
         return documento.ADominio();
     }
 }

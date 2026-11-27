@@ -9,8 +9,10 @@ import { TarjetasResumen } from './components/TarjetasResumen';
 import { useEnvioRecordatorios } from './hooks/useEnvioRecordatorios';
 import { useFacturas } from './hooks/useFacturas';
 
+const fechaDeHoy = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+
 export default function App() {
-  // Una sola fuente de datos: GET /api/facturas alimenta tarjetas, panel y tabla a la vez.
+  // Una sola fuente de datos: GET /api/facturas alimenta indicadores, panel y tabla a la vez.
   const datos = useFacturas();
   // Enviar un recordatorio solo cambia facturas: se refresca solo /api/facturas.
   const envio = useEnvioRecordatorios(datos.refrescarFacturas);
@@ -22,15 +24,21 @@ export default function App() {
     <>
       <header className="barra">
         <div className="barra__contenido">
-          <span className="barra__logo" aria-hidden="true" />
-          <span className="barra__marca">Facturación</span>
+          <div className="marca">
+            <span className="marca__simbolo" aria-hidden="true" />
+            <span className="marca__nombre">Cobranza</span>
+          </div>
+          <span className="barra__fecha">{fechaDeHoy}</span>
         </div>
       </header>
 
       <main className="pagina">
         <div className="cabecera">
+          <p className="antetitulo">Facturación</p>
           <h1>Recordatorios de facturas</h1>
-          <p>Resumen de todas las facturas y envío de recordatorios por correo.</p>
+          <p className="cabecera__bajada">
+            Seguimiento de vencimientos y avisos de cobro enviados por correo a cada cliente.
+          </p>
         </div>
 
         {datos.error && (
@@ -46,8 +54,8 @@ export default function App() {
 
         <PanelProceso resumen={datos.resumen} envio={envio} />
 
-        <section className="panel" aria-labelledby="titulo-facturas">
-          <div className="panel__encabezado">
+        <section className="seccion" aria-labelledby="titulo-facturas">
+          <div className="seccion__encabezado">
             <div>
               <h2 id="titulo-facturas">Facturas</h2>
               <p className="ayuda">
@@ -70,13 +78,16 @@ export default function App() {
           )}
         </section>
 
-        <section className="panel" aria-labelledby="titulo-prueba">
-          <div>
-            <h2 id="titulo-prueba">Pruébalo con tu propio correo</h2>
-            <p className="ayuda">
-              Crea un cliente con tu correo y agrégale una factura que venza en 2 días o menos. Pulsa "Revisar
-              vencimientos ahora" o "Enviar recordatorio" en su fila: el aviso te llegará a tu bandeja.
-            </p>
+        <section className="seccion" aria-labelledby="titulo-prueba">
+          <div className="seccion__encabezado">
+            <div>
+              <h2 id="titulo-prueba">Pruébalo con tu propio correo</h2>
+              <p className="ayuda">
+                Crea un cliente con tu correo y agrégale una factura en primer recordatorio. Pulsa "Enviar
+                recordatorio" en su fila, o "Revisar vencimientos ahora" si vence mañana o antes: el aviso te
+                llegará a tu bandeja.
+              </p>
+            </div>
           </div>
           <div className="formularios">
             <FormularioCliente

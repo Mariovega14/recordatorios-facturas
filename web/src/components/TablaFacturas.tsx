@@ -30,13 +30,13 @@ export function TablaFacturas({ facturas, envioEnCurso, onEnviarRecordatorio }: 
         <tbody>
           {facturas.map((f) => {
             const enviandoEsta = envioEnCurso?.tipo === 'factura' && envioEnCurso.facturaId === f.id;
-            const urgente = f.estado !== 'desactivado' && f.diasParaVencer <= 2;
+            const urgente = f.puedeAvanzar && f.diasParaVencer <= 1;
             return (
               <tr key={f.id}>
-                <td>{f.clienteNombre}</td>
-                <td>{f.numero}</td>
-                <td className="numero">{formatearValor(f.valor)}</td>
-                <td>
+                <td className="tabla__cliente" data-etiqueta="Cliente">{f.clienteNombre}</td>
+                <td className="mono" data-etiqueta="Número">{f.numero}</td>
+                <td className="numero" data-etiqueta="Valor">{formatearValor(f.valor)}</td>
+                <td data-etiqueta="Vencimiento">
                   <span className="vencimiento">
                     {formatearFecha(f.fechaVencimiento)}
                     <span className={urgente ? 'vencimiento__plazo vencimiento__plazo--urgente' : 'vencimiento__plazo'}>
@@ -44,13 +44,13 @@ export function TablaFacturas({ facturas, envioEnCurso, onEnviarRecordatorio }: 
                     </span>
                   </span>
                 </td>
-                <td>
+                <td data-etiqueta="Estado">
                   <EstadoBadge estado={f.estado} />
                 </td>
                 <td className="accion">
                   {f.puedeAvanzar ? (
                     <button
-                      className="boton boton--pequeno"
+                      className="boton boton--fila"
                       onClick={() => onEnviarRecordatorio(f.id)}
                       disabled={envioEnCurso !== null}
                       aria-label={`Enviar recordatorio de la factura ${f.numero}`}
@@ -58,7 +58,7 @@ export function TablaFacturas({ facturas, envioEnCurso, onEnviarRecordatorio }: 
                       {enviandoEsta ? 'Enviando…' : 'Enviar recordatorio'}
                     </button>
                   ) : (
-                    <span className="sin-accion" title="Esta factura no tiene un siguiente paso">
+                    <span className="sin-accion" title="Solo las facturas en primer o segundo recordatorio reciben avisos">
                       —
                     </span>
                   )}

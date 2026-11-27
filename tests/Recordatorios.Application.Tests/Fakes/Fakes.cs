@@ -1,4 +1,5 @@
 using Recordatorios.Application.Abstracciones;
+using Recordatorios.Application.CasosDeUso;
 using Recordatorios.Domain;
 
 namespace Recordatorios.Application.Tests.Fakes;
@@ -24,35 +25,43 @@ public sealed class FakeClienteRepository : IClienteRepository
     }
 }
 
+/// <summary>
+/// Repositorio en memoria. Como una base de datos real, entrega copias: un cambio en la entidad
+/// solo queda guardado si el caso de uso llama a <see cref="GuardarAvisoAsync"/>.
+/// </summary>
 public sealed class FakeFacturaRepository : IFacturaRepository
 {
-    public List<Factura> Facturas { get; } = [];
+    private readonly List<Factura> _guardadas = [];
 
-    /// <summary>Simula que otro proceso cambió la factura justo antes de actualizarla.</summary>
+    /// <summary>Simula que otro proceso cambió la factura justo antes de guardarla.</summary>
     public bool SimularCambioConcurrente { get; set; }
 
+    public void Agregar(Factura factura) => _guardadas.Add(Copia(factura));
+
+    public Factura Obtener(string facturaId) => Copia(_guardadas.Single(f => f.Id == facturaId));
+
+    public string EstadoDe(string facturaId) => Obtener(facturaId).Estado;
+
     public Task<Factura?> ObtenerPorIdAsync(string id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Facturas.FirstOrDefault(f => f.Id == id));
+        Task.FromResult(_guardadas.Where(f => f.Id == id).Select(Copia).FirstOrDefault());
 
     public Task<IReadOnlyList<Factura>> ObtenerPorClienteAsync(string clienteId, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<Factura>>(Facturas.Where(f => f.ClienteId == clienteId).ToList());
+        Copias(_guardadas.Where(f => f.ClienteId == clienteId));
 
     public Task<IReadOnlyList<Factura>> BuscarAsync(string? clienteId, string? estado, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<Factura>>(Facturas
+        Copias(_guardadas
             .Where(f => clienteId is null || f.ClienteId == clienteId)
-            .Where(f => estado is null || f.Estado == estado)
-            .ToList());
+            .Where(f => estado is null || f.Estado == estado));
 
     public Task<IReadOnlyList<Factura>> ObtenerCandidatasARevisionAsync(
         IReadOnlyCollection<string> estados, DateTime venceHasta, DateTime hoy, CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<Factura>>(Facturas
+        Copias(_guardadas
             .Where(f => estados.Contains(f.Estado))
             .Where(f => f.FechaVencimiento <= venceHasta.Date)
-            .Where(f => !f.FueAvisadaEl(hoy))
-            .ToList());
+            .Where(f => !f.FueAvisadaEl(hoy)));
 
     public Task<IReadOnlyList<ConteoPorEstado>> ContarPorEstadoAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<ConteoPorEstado>>(Facturas
+        Task.FromResult<IReadOnlyList<ConteoPorEstado>>(_guardadas
             .GroupBy(f => f.Estado)
             .Select(g => new ConteoPorEstado(g.Key, g.Count(), g.Select(f => f.ClienteId).Distinct().ToList()))
             .ToList());
@@ -60,28 +69,30 @@ public sealed class FakeFacturaRepository : IFacturaRepository
     public Task<Factura> CrearAsync(NuevaFactura nueva, CancellationToken cancellationToken = default)
     {
         var factura = new Factura(
-            $"f{Facturas.Count + 1}", nueva.ClienteId, nueva.Numero, nueva.Valor, nueva.FechaEmision, nueva.FechaVencimiento, nueva.Estado);
-        Facturas.Add(factura);
-        return Task.FromResult(factura);
+            $"f{_guardadas.Count + 1}", nueva.ClienteId, nueva.Numero, nueva.Valor, nueva.FechaEmision, nueva.FechaVencimiento, nueva.Estado);
+        _guardadas.Add(factura);
+        return Task.FromResult(Copia(factura));
     }
 
-    public Task<bool> ActualizarEstadoAsync(
-        string facturaId, string estadoAnterior, string estadoNuevo, DateTime fechaAviso, CancellationToken cancellationToken = default)
+    public Task<bool> GuardarAvisoAsync(Factura factura, string estadoAnterior, CancellationToken cancellationToken = default)
     {
-        var indice = Facturas.FindIndex(f => f.Id == facturaId && f.Estado == estadoAnterior);
+        var indice = _guardadas.FindIndex(f => f.Id == factura.Id && f.Estado == estadoAnterior);
         if (indice < 0 || SimularCambioConcurrente)
         {
             return Task.FromResult(false);
         }
 
-        var f = Facturas[indice];
-        Facturas[indice] = new Factura(f.Id, f.ClienteId, f.Numero, f.Valor, f.FechaEmision, f.FechaVencimiento, estadoNuevo, fechaAviso);
+        _guardadas[indice] = Copia(factura);
         return Task.FromResult(true);
     }
 
-    public Factura Obtener(string facturaId) => Facturas.Single(f => f.Id == facturaId);
+    public int Cantidad => _guardadas.Count;
 
-    public string EstadoDe(string facturaId) => Obtener(facturaId).Estado;
+    private static Task<IReadOnlyList<Factura>> Copias(IEnumerable<Factura> facturas) =>
+        Task.FromResult<IReadOnlyList<Factura>>(facturas.Select(Copia).ToList());
+
+    private static Factura Copia(Factura f) =>
+        new(f.Id, f.ClienteId, f.Numero, f.Valor, f.FechaEmision, f.FechaVencimiento, f.Estado, f.FechaUltimoAviso);
 }
 
 /// <summary>Reloj que el test pone en el día que quiera y puede adelantar.</summary>
@@ -90,6 +101,8 @@ public sealed class FakeReloj(DateTime hoy) : IReloj
     public DateTime Hoy { get; private set; } = hoy.Date;
 
     public void AvanzarDias(int dias) => Hoy = Hoy.AddDays(dias);
+
+    public void IrA(DateTime dia) => Hoy = dia.Date;
 }
 
 public sealed class FakeEmailSender : IEmailSender
@@ -107,5 +120,16 @@ public sealed class FakeEmailSender : IEmailSender
 
         Enviados.Add(correo);
         return Task.CompletedTask;
+    }
+}
+
+/// <summary>Arma los objetos reales de Application con dependencias falsas, igual que el contenedor de DI.</summary>
+public static class Componer
+{
+    public static EnviadorDeRecordatorio Enviador(
+        IFacturaRepository facturas, IEmailSender email, IReloj reloj, IPoliticaDeTransicion? politica = null)
+    {
+        politica ??= new PoliticaDeTransicion();
+        return new EnviadorDeRecordatorio(facturas, email, new RedactorDeCorreo(politica), politica, reloj);
     }
 }

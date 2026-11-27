@@ -27,7 +27,11 @@ public sealed record ResumenGlobal(
 public sealed record ResultadoBusquedaFacturas(IReadOnlyList<FacturaResumen> Facturas, ResumenGlobal Resumen);
 
 /// <summary>Lectura de las facturas con el nombre de su cliente, y resumen por estado, para la interfaz.</summary>
-public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFacturaRepository facturas, IReloj reloj)
+public sealed class ObtenerResumenFacturas(
+    IClienteRepository clientes,
+    IFacturaRepository facturas,
+    IPoliticaDeTransicion politica,
+    IReloj reloj)
 {
     public async Task<ResultadoBusquedaFacturas> EjecutarAsync(
         string? clienteId, string? estado, CancellationToken cancellationToken = default)
@@ -35,7 +39,7 @@ public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFactura
         clienteId = string.IsNullOrWhiteSpace(clienteId) ? null : clienteId.Trim();
         estado = string.IsNullOrWhiteSpace(estado) ? null : estado.Trim();
 
-        if (estado is not null && !EstadoFactura.Todos.Contains(estado))
+        if (estado is not null && !EstadoFactura.EsValido(estado))
         {
             throw new ValidacionException($"El estado debe ser uno de: {string.Join(", ", EstadoFactura.Todos)}.");
         }
@@ -60,7 +64,7 @@ public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFactura
                 f.FechaVencimiento,
                 f.DiasParaVencer(hoy),
                 f.Estado,
-                PuedeAvanzar: PoliticaDeTransicion.ObtenerTransicion(f.Estado) is not null))
+                PuedeAvanzar: politica.RequiereRecordatorio(f.Estado)))
             .OrderBy(f => f.FechaVencimiento)
             .ThenBy(f => f.ClienteNombre)
             .ThenBy(f => f.Numero)
@@ -69,7 +73,7 @@ public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFactura
         return new ResultadoBusquedaFacturas(encontradas, CalcularResumen(tareaConteos.Result));
     }
 
-    private static ResumenGlobal CalcularResumen(IReadOnlyList<ConteoPorEstado> conteos)
+    private ResumenGlobal CalcularResumen(IReadOnlyList<ConteoPorEstado> conteos)
     {
         // Todos los estados conocidos aparecen, aunque tengan 0 facturas.
         var porEstado = EstadoFactura.Todos.ToDictionary(e => e, _ => 0);
@@ -79,7 +83,7 @@ public sealed class ObtenerResumenFacturas(IClienteRepository clientes, IFactura
         }
 
         // Qué cuenta como "pendiente" lo decide la política del dominio, no la interfaz.
-        var pendientes = conteos.Where(c => PoliticaDeTransicion.RequiereRecordatorio(c.Estado)).ToList();
+        var pendientes = conteos.Where(c => politica.RequiereRecordatorio(c.Estado)).ToList();
 
         return new ResumenGlobal(
             Total: conteos.Sum(c => c.Cantidad),

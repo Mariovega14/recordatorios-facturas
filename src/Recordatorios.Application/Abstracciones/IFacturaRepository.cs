@@ -23,11 +23,10 @@ public interface IFacturaRepository
     Task<Factura> CrearAsync(NuevaFactura factura, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Cambia el estado y registra el día del aviso, solo si la factura sigue en <paramref name="estadoAnterior"/>.
-    /// Devuelve false si otro proceso ya la cambió, lo que evita avanzarla dos pasos.
+    /// Persiste el estado y el día del último aviso de la factura, solo si en la base sigue en
+    /// <paramref name="estadoAnterior"/>. Devuelve false si otro proceso ya la cambió, lo que evita avanzarla dos pasos.
     /// </summary>
-    Task<bool> ActualizarEstadoAsync(
-        string facturaId, string estadoAnterior, string estadoNuevo, DateTime fechaAviso, CancellationToken cancellationToken = default);
+    Task<bool> GuardarAvisoAsync(Factura factura, string estadoAnterior, CancellationToken cancellationToken = default);
 }
 
 public sealed record ConteoPorEstado(string Estado, int Cantidad, IReadOnlyCollection<string> ClienteIds);

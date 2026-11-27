@@ -1,44 +1,46 @@
 using Microsoft.AspNetCore.Mvc;
 using Recordatorios.Api.Contratos;
 using Recordatorios.Application.CasosDeUso;
-using Recordatorios.Domain;
 
 namespace Recordatorios.Api.Controllers;
 
 [ApiController]
 [Route("api/clientes")]
-public sealed class ClientesController : ControllerBase
+public sealed class ClientesController(
+    ListarClientes listarClientes,
+    CrearCliente crearCliente,
+    CrearFactura crearFactura,
+    ProcesarRecordatorios procesarRecordatorios) : ControllerBase
 {
     /// <summary>Lista todos los clientes.</summary>
     [HttpGet]
-    public async Task<RespuestaApi<IReadOnlyList<Cliente>>> Listar(
-        [FromServices] ListarClientes casoDeUso, CancellationToken cancellationToken) =>
-        RespuestaApi<IReadOnlyList<Cliente>>.Ok(await casoDeUso.EjecutarAsync(cancellationToken));
+    public async Task<RespuestaApi<IReadOnlyList<ClienteRespuesta>>> Listar(CancellationToken cancellationToken)
+    {
+        var clientes = await listarClientes.EjecutarAsync(cancellationToken);
+        return RespuestaApi<IReadOnlyList<ClienteRespuesta>>.Ok(clientes.Select(ClienteRespuesta.Desde).ToList());
+    }
 
     /// <summary>Crea un cliente para que quien prueba reciba los recordatorios en su propio correo.</summary>
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<IActionResult> Crear(
-        CrearClienteRequest solicitud, [FromServices] CrearCliente casoDeUso, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(RespuestaApi<ClienteRespuesta>), StatusCodes.Status201Created)]
+    public async Task<IActionResult> Crear(CrearClienteRequest solicitud, CancellationToken cancellationToken)
     {
-        var cliente = await casoDeUso.EjecutarAsync(solicitud.Nombre, solicitud.Email, cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, RespuestaApi<Cliente>.Ok(cliente));
+        var cliente = await crearCliente.EjecutarAsync(solicitud.Nombre, solicitud.Email, cancellationToken);
+        return StatusCode(StatusCodes.Status201Created, RespuestaApi<ClienteRespuesta>.Ok(ClienteRespuesta.Desde(cliente)));
     }
 
     /// <summary>Crea una factura para el cliente.</summary>
     [HttpPost("{id}/facturas")]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<IActionResult> CrearFactura(
-        string id, CrearFacturaRequest solicitud, [FromServices] CrearFactura casoDeUso, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(RespuestaApi<FacturaCreadaRespuesta>), StatusCodes.Status201Created)]
+    public async Task<IActionResult> CrearFactura(string id, CrearFacturaRequest solicitud, CancellationToken cancellationToken)
     {
-        var factura = await casoDeUso.EjecutarAsync(
+        var factura = await crearFactura.EjecutarAsync(
             id, solicitud.Numero, solicitud.Valor, solicitud.FechaVencimiento, solicitud.Estado, cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, RespuestaApi<Factura>.Ok(factura));
+        return StatusCode(StatusCodes.Status201Created, RespuestaApi<FacturaCreadaRespuesta>.Ok(FacturaCreadaRespuesta.Desde(factura)));
     }
 
     /// <summary>Ejecuta el proceso de recordatorios para un cliente.</summary>
     [HttpPost("{id}/recordatorios")]
-    public async Task<RespuestaApi<ResultadoCliente>> ProcesarRecordatorios(
-        string id, [FromServices] ProcesarRecordatorios casoDeUso, CancellationToken cancellationToken) =>
-        RespuestaApi<ResultadoCliente>.Ok(await casoDeUso.EjecutarAsync(id, cancellationToken));
+    public async Task<RespuestaApi<ResultadoCliente>> ProcesarRecordatorios(string id, CancellationToken cancellationToken) =>
+        RespuestaApi<ResultadoCliente>.Ok(await procesarRecordatorios.EjecutarAsync(id, cancellationToken));
 }

@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recordatorios.Application.T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recordatorios.Domain.Tests", "tests\Recordatorios.Domain.Tests\Recordatorios.Domain.Tests.csproj", "{D45FF741-4E37-4473-A21E-63B0355C5926}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Recordatorios.Api.Tests", "tests\Recordatorios.Api.Tests\Recordatorios.Api.Tests.csproj", "{B7505393-DF4B-4222-A6E4-80F143ED63C9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -52,6 +54,10 @@ Global
 		{D45FF741-4E37-4473-A21E-63B0355C5926}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D45FF741-4E37-4473-A21E-63B0355C5926}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D45FF741-4E37-4473-A21E-63B0355C5926}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B7505393-DF4B-4222-A6E4-80F143ED63C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7505393-DF4B-4222-A6E4-80F143ED63C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7505393-DF4B-4222-A6E4-80F143ED63C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7505393-DF4B-4222-A6E4-80F143ED63C9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{D52C8BEB-0B83-4BD5-A384-3C5939E40628} = {70B590B0-ACFA-49EA-A7C9-59033A4EBC35}
@@ -60,5 +66,6 @@ Global
 		{55865ED9-A9E6-4C01-851C-B58EEB24C36D} = {70B590B0-ACFA-49EA-A7C9-59033A4EBC35}
 		{7A2739B5-BFF8-43E7-9F24-37DCE114ABEB} = {27EBA645-7B69-44D2-850D-60BB49630B63}
 		{D45FF741-4E37-4473-A21E-63B0355C5926} = {27EBA645-7B69-44D2-850D-60BB49630B63}
+		{B7505393-DF4B-4222-A6E4-80F143ED63C9} = {27EBA645-7B69-44D2-850D-60BB49630B63}
 	EndGlobalSection
 EndGlobal

@@ -12,15 +12,14 @@ import {
   type ResultadoCliente,
 } from '../api/tipos';
 
-/** Siguiente paso desde cada estado, como la política del backend. */
+/** Siguiente paso desde cada estado en recordatorio, como la política del backend. */
 const SIGUIENTE = {
-  activo: 'primerrecordatorio',
   primerrecordatorio: 'segundorecordatorio',
   segundorecordatorio: 'desactivado',
 } as const;
 
 /** Días antes del vencimiento en que la revisión automática dispara cada paso. */
-const UMBRAL_DIAS = { activo: 2, primerrecordatorio: 1, segundorecordatorio: 0 } as const;
+const UMBRAL_DIAS = { primerrecordatorio: 1, segundorecordatorio: 0 } as const;
 
 /** Implementación en memoria de FacturasApi para los tests. Simula la regla de transición de la API. */
 export class FakeFacturasApi implements FacturasApi {
@@ -79,7 +78,7 @@ export class FakeFacturasApi implements FacturasApi {
     return this.clientes.map((c) => this.procesar(c, (f) => estaPendiente(f.estado)));
   }
 
-  /** Envío manual de una factura: avanza un paso desde cualquier estado con siguiente paso. */
+  /** Envío manual de una factura en primer o segundo recordatorio: avanza un paso. */
   async enviarRecordatorio(facturaId: string) {
     this.fallarSiCorresponde();
     this.enviosIndividuales.push(facturaId);

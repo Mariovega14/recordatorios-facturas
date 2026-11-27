@@ -12,10 +12,11 @@ public class RedactorDeCorreoTests
     private static Factura FacturaEn(string estado) =>
         new("f1", "c1", "FAC-1001", 1_500_000m, new DateTime(2026, 11, 10), Vencimiento, estado);
 
-    private static TransicionDeEstado TransicionDesde(string estado) => PoliticaDeTransicion.ObtenerTransicion(estado)!;
+    private static readonly PoliticaDeTransicion Politica = new();
+    private static readonly RedactorDeCorreo Redactor = new(Politica);
 
     private static Abstracciones.Correo Redactar(string estado, DateTime hoy) =>
-        RedactorDeCorreo.Redactar(Cliente, FacturaEn(estado), TransicionDesde(estado), hoy);
+        Redactor.Redactar(Cliente, FacturaEn(estado), Politica.ObtenerTransicion(estado)!, hoy);
 
     [Fact]
     public void ArmaDestinatarioAsuntoYMensajeDeLaTransicion()
@@ -29,13 +30,11 @@ public class RedactorDeCorreoTests
     }
 
     [Fact]
-    public void ElPrimerAviso_DiceCuantoFalta_YCuandoLlegaElSegundoRecordatorio()
+    public void IncluyeLaFechaDeVencimiento_YCuantoFalta()
     {
-        var correo = Redactar(EstadoFactura.Activo, Vencimiento.AddDays(-2));
+        var correo = Redactar(EstadoFactura.PrimerRecordatorio, Vencimiento.AddDays(-4));
 
-        Assert.Contains("Tu factura está próxima a vencer", correo.CuerpoTexto);
-        Assert.Contains("10 de diciembre de 2026 (vence en 2 días)", correo.CuerpoTexto);
-        Assert.Contains("Si no se registra el pago, el 9 de diciembre de 2026 la factura pasará a segundo recordatorio.", correo.CuerpoTexto);
+        Assert.Contains("10 de diciembre de 2026 (vence en 4 días)", correo.CuerpoTexto);
     }
 
     [Fact]
@@ -61,11 +60,11 @@ public class RedactorDeCorreoTests
     [Fact]
     public void SiElProximoPasoYaDeberiaHaberOcurrido_DiceEnLaProximaRevision()
     {
-        // Envío manual de una factura activa que ya venció: el segundo recordatorio "tocaba" en el pasado.
-        var correo = Redactar(EstadoFactura.Activo, Vencimiento.AddDays(3));
+        // Envío manual de una factura en primer recordatorio que ya venció: la desactivación "tocaba" en el pasado.
+        var correo = Redactar(EstadoFactura.PrimerRecordatorio, Vencimiento.AddDays(3));
 
         Assert.Contains("venció hace 3 días", correo.CuerpoTexto);
-        Assert.Contains("Si no se registra el pago, en la próxima revisión la factura pasará a segundo recordatorio.", correo.CuerpoTexto);
+        Assert.Contains("Si no se registra el pago, en la próxima revisión la factura será desactivada.", correo.CuerpoTexto);
     }
 
     [Theory]

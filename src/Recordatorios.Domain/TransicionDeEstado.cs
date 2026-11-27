@@ -1,10 +1,13 @@
 namespace Recordatorios.Domain;
 
 /// <summary>
-/// Una fila de la política: desde qué estado se parte, a cuál se pasa, qué mensaje recibe el cliente,
-/// cuántos días antes del vencimiento se dispara de forma automática y cómo se le anuncia al cliente
-/// cuando es el próximo paso.
+/// Una fila de la política de recordatorios.
 /// </summary>
+/// <param name="EstadoActual">Estado en el que debe estar la factura.</param>
+/// <param name="EstadoSiguiente">Estado al que pasa después de avisar al cliente.</param>
+/// <param name="Mensaje">Texto principal del correo.</param>
+/// <param name="DiasAntesDelVencimiento">Cuántos días antes del vencimiento lo dispara la revisión automática.</param>
+/// <param name="AnuncioComoProximoPaso">Cómo se anuncia este paso en el correo del paso anterior.</param>
 public sealed record TransicionDeEstado(
     string EstadoActual,
     string EstadoSiguiente,

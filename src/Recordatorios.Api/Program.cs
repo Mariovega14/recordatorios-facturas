@@ -1,5 +1,6 @@
+using Recordatorios.Api.Contratos;
 using Recordatorios.Api.Middleware;
-using Recordatorios.Application.CasosDeUso;
+using Recordatorios.Application;
 using Recordatorios.Infrastructure;
 using Recordatorios.Infrastructure.Persistencia;
 
@@ -7,19 +8,15 @@ const string PoliticaCors = "Frontend";
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Implementaciones reales de las interfaces de Application (MongoDB, SMTP, seed).
+// Raíz de composición: cada capa registra sus propias dependencias.
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// Casos de uso.
-builder.Services.AddScoped<EnviadorDeRecordatorio>();
-builder.Services.AddScoped<ProcesarRecordatorios>();
-builder.Services.AddScoped<RevisarVencimientos>();
-builder.Services.AddScoped<ObtenerResumenFacturas>();
-builder.Services.AddScoped<ListarClientes>();
-builder.Services.AddScoped<CrearCliente>();
-builder.Services.AddScoped<CrearFactura>();
+builder.Services
+    .AddControllers()
+    // Un cuerpo mal formado también responde con la forma uniforme y en español.
+    .ConfigureApiBehaviorOptions(opciones => opciones.InvalidModelStateResponseFactory = RespuestaDeSolicitudInvalida.Crear);
 
-builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(opciones =>
 {

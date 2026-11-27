@@ -53,7 +53,7 @@ public class CrearClienteYFacturaTests
         Assert.Equal(EstadoFactura.PrimerRecordatorio, factura.Estado);
         Assert.Equal(Hoy, factura.FechaEmision);
         Assert.Equal(Vence, factura.FechaVencimiento);
-        Assert.Single(_facturas.Facturas);
+        Assert.Equal(1, _facturas.Cantidad);
     }
 
     [Fact]

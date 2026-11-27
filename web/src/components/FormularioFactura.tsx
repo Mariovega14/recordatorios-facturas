@@ -23,7 +23,7 @@ export function FormularioFactura({ clientes, clienteInicialId, onCreada }: Prop
   const [numero, setNumero] = useState('');
   const [valor, setValor] = useState('');
   const [fechaVencimiento, setFechaVencimiento] = useState(() => fechaDentroDe(7));
-  const [estado, setEstado] = useState<EstadoFactura>('activo');
+  const [estado, setEstado] = useState<EstadoFactura>('primerrecordatorio');
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
 

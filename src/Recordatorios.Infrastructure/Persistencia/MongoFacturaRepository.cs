@@ -97,10 +97,9 @@ internal sealed class MongoFacturaRepository(MongoContexto contexto) : IFacturaR
         return documento.ADominio();
     }
 
-    public async Task<bool> ActualizarEstadoAsync(
-        string facturaId, string estadoAnterior, string estadoNuevo, DateTime fechaAviso, CancellationToken cancellationToken = default)
+    public async Task<bool> GuardarAvisoAsync(Factura factura, string estadoAnterior, CancellationToken cancellationToken = default)
     {
-        if (!ObjectId.TryParse(facturaId, out var objectId))
+        if (!ObjectId.TryParse(factura.Id, out var objectId))
         {
             return false;
         }
@@ -108,8 +107,8 @@ internal sealed class MongoFacturaRepository(MongoContexto contexto) : IFacturaR
         // Filtrar también por el estado anterior evita que dos ejecuciones simultáneas avancen la factura dos pasos.
         var filtro = Filtro.Eq(f => f.Id, objectId) & Filtro.Eq(f => f.Estado, estadoAnterior);
         var cambio = Builders<FacturaDocumento>.Update
-            .Set(f => f.Estado, estadoNuevo)
-            .Set(f => f.FechaUltimoAviso, ComoDiaUtc(fechaAviso));
+            .Set(f => f.Estado, factura.Estado)
+            .Set(f => f.FechaUltimoAviso, factura.FechaUltimoAviso is { } aviso ? ComoDiaUtc(aviso) : null);
 
         var resultado = await contexto.Facturas.UpdateOneAsync(filtro, cambio, cancellationToken: cancellationToken);
         return resultado.ModifiedCount == 1;

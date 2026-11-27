@@ -33,7 +33,7 @@ public sealed class CrearFactura(IClienteRepository clientes, IFacturaRepository
             throw new ValidacionException("La fecha de vencimiento es obligatoria.");
         }
 
-        if (estado is null || !EstadoFactura.Todos.Contains(estado))
+        if (!EstadoFactura.EsValido(estado))
         {
             throw new ValidacionException($"El estado debe ser uno de: {string.Join(", ", EstadoFactura.Todos)}.");
         }
