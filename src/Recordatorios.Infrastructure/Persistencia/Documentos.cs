@@ -4,7 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Infrastructure.Persistencia;
 
-// Colección "clientes".
+/// <summary>Colección "clientes".</summary>
 internal sealed class ClienteDocumento
 {
     [BsonId]
@@ -16,10 +16,11 @@ internal sealed class ClienteDocumento
     [BsonElement("email")]
     public string Email { get; set; } = string.Empty;
 
+    /// <summary>Convierte el documento en la entidad del dominio.</summary>
     public Cliente ADominio() => new(Id.ToString(), Nombre, Email);
 }
 
-// Colección "facturas".
+/// <summary>Colección "facturas".</summary>
 internal sealed class FacturaDocumento
 {
     [BsonId]
@@ -48,6 +49,7 @@ internal sealed class FacturaDocumento
     [BsonIgnoreIfNull]
     public DateTime? FechaUltimoAviso { get; set; }
 
+    /// <summary>Convierte el documento en la entidad del dominio.</summary>
     public Factura ADominio() =>
         new(
             Id.ToString(),
@@ -59,6 +61,6 @@ internal sealed class FacturaDocumento
             Estado,
             FechaUltimoAviso is { } aviso ? ComoFecha(aviso) : null);
 
-    // Las fechas están guardadas a medianoche UTC.
+    /// <summary>Las fechas están guardadas a medianoche UTC.</summary>
     private static DateTime ComoFecha(DateTime valor) => DateTime.SpecifyKind(valor.Date, DateTimeKind.Utc);
 }

@@ -5,7 +5,7 @@ export const formatearValor = (valor: number) => moneda.format(valor);
 
 export const formatearFecha = (iso: string) => fecha.format(new Date(iso));
 
-// "vence en 3 días", "vence hoy", "venció hace 2 días"...
+/** "vence en 3 días", "vence hoy", "venció hace 2 días"... */
 export function describirPlazo(diasParaVencer: number): string {
   if (diasParaVencer > 1) return `vence en ${diasParaVencer} días`;
   if (diasParaVencer === 1) return 'vence mañana';

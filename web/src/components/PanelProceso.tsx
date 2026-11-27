@@ -14,7 +14,7 @@ const PASOS = [
   { cuando: 'Día del vencimiento', que: 'Segundo recordatorio → desactivada' },
 ];
 
-// Calendario de avisos y botón "Enviar recordatorio a todos".
+/** Calendario de avisos y botón "Enviar recordatorio a todos". */
 export function PanelProceso({ resumen, envio }: Props) {
   const pendientes = resumen?.pendientes ?? 0;
   const clientes = resumen?.clientesConPendientes ?? 0;

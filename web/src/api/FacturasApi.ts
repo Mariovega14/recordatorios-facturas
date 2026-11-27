@@ -8,12 +8,12 @@ import type {
   ResultadoCliente,
 } from './tipos';
 
-// Para cancelar peticiones que ya no sirven.
+/** Para cancelar peticiones que ya no sirven. */
 export interface OpcionesPeticion {
   signal?: AbortSignal;
 }
 
-// Lo que la pantalla necesita del backend. En los tests se usa FakeFacturasApi.
+/** Lo que la pantalla necesita del backend. En los tests se usa FakeFacturasApi. */
 export interface FacturasApi {
   listarClientes(opciones?: OpcionesPeticion): Promise<Cliente[]>;
   // Trae la tabla y el resumen en una sola llamada.

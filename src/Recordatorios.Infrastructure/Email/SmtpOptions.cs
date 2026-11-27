@@ -1,5 +1,6 @@
 namespace Recordatorios.Infrastructure.Email;
 
+/// <summary>Sección "Smtp". Usuario y Password van en user-secrets.</summary>
 public sealed class SmtpOptions
 {
     public const string Seccion = "Smtp";
@@ -10,6 +11,6 @@ public sealed class SmtpOptions
     public string Password { get; set; } = string.Empty;
     public string RemitenteNombre { get; set; } = "Recordatorios de facturas";
 
-    // Vacío = se usa Usuario.
+    /// <summary>Vacío = se usa Usuario.</summary>
     public string RemitenteEmail { get; set; } = string.Empty;
 }

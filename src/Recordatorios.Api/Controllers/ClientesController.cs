@@ -4,6 +4,7 @@ using Recordatorios.Application.CasosDeUso;
 
 namespace Recordatorios.Api.Controllers;
 
+/// <summary>Clientes, sus facturas y sus recordatorios.</summary>
 [ApiController]
 [Route("api/clientes")]
 public sealed class ClientesController(

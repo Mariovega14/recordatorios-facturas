@@ -7,15 +7,16 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Infrastructure.Persistencia;
 
+/// <summary>Sección "Seed": correos de los clientes de prueba.</summary>
 public sealed class SeedOptions
 {
     public const string Seccion = "Seed";
 
-    // Va vacío porque el binder suma los valores del array en vez de reemplazarlos.
+    /// <summary>Va vacío porque el binder suma los valores del array en vez de reemplazarlos.</summary>
     public string[] Correos { get; set; } = [];
 }
 
-// Crea los índices y, si la base está vacía, 3 clientes de prueba con sus facturas.
+/// <summary>Crea los índices y, si la base está vacía, 3 clientes de prueba con sus facturas.</summary>
 internal sealed class SeedDatos(
     MongoContexto contexto, IOptions<SeedOptions> opciones, IReloj reloj, ILogger<SeedDatos> logger) : ISeedDatos
 {
@@ -95,6 +96,7 @@ internal sealed class SeedDatos(
     }
 }
 
+/// <summary>Carga los datos de prueba al arrancar la API.</summary>
 public interface ISeedDatos
 {
     Task EjecutarAsync(CancellationToken cancellationToken = default);

@@ -15,7 +15,7 @@ interface RespuestaApi<T> {
   error: string | null;
 }
 
-// Implementación real con fetch.
+/** Implementación real con fetch. */
 export class HttpFacturasApi implements FacturasApi {
   private readonly baseUrl: string;
 

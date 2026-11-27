@@ -6,6 +6,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Infrastructure.Persistencia;
 
+/// <summary>Clientes guardados en MongoDB.</summary>
 internal sealed class MongoClienteRepository(MongoContexto contexto) : IClienteRepository
 {
     public async Task<Cliente?> ObtenerPorIdAsync(string id, CancellationToken cancellationToken = default)

@@ -5,6 +5,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Infrastructure.Persistencia;
 
+/// <summary>Facturas guardadas en MongoDB.</summary>
 internal sealed class MongoFacturaRepository(MongoContexto contexto) : IFacturaRepository
 {
     private static readonly FilterDefinitionBuilder<FacturaDocumento> Filtro = Builders<FacturaDocumento>.Filter;
@@ -114,6 +115,6 @@ internal sealed class MongoFacturaRepository(MongoContexto contexto) : IFacturaR
         return resultado.ModifiedCount == 1;
     }
 
-    // Medianoche UTC del día.
+    /// <summary>Medianoche UTC del día.</summary>
     private static DateTime ComoDiaUtc(DateTime fecha) => DateTime.SpecifyKind(fecha.Date, DateTimeKind.Utc);
 }

@@ -1,8 +1,9 @@
 namespace Recordatorios.Domain;
 
-// Los pasos están en una tabla; para agregar uno basta con otra fila.
+/// <summary>Los pasos están en una tabla; para agregar uno basta con otra fila.</summary>
 public sealed class PoliticaDeTransicion : IPoliticaDeTransicion
 {
+    /// <summary>Los dos pasos que pide el enunciado.</summary>
     public static IReadOnlyList<TransicionDeEstado> TablaDelEnunciado { get; } =
     [
         new(EstadoFactura.PrimerRecordatorio, EstadoFactura.SegundoRecordatorio,
@@ -21,6 +22,7 @@ public sealed class PoliticaDeTransicion : IPoliticaDeTransicion
     {
     }
 
+    /// <summary>Para usar otra tabla de pasos (se usa en los tests).</summary>
     public PoliticaDeTransicion(IEnumerable<TransicionDeEstado> filas)
     {
         _transiciones = filas.ToDictionary(t => t.EstadoActual);

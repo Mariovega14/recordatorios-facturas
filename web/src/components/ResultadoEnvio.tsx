@@ -8,7 +8,7 @@ interface Props {
   esRevision?: boolean;
 }
 
-// Resultado del último envío.
+/** Resultado del último envío. */
 export function ResultadoEnvio({ resultados, error, esRevision = false }: Props) {
   if (error) {
     return (

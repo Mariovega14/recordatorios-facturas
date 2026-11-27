@@ -9,7 +9,7 @@ export const ETIQUETAS_ESTADO: Record<EstadoFactura, string> = {
   desactivado: 'Desactivado',
 };
 
-// Estados que reciben recordatorio.
+/** Estados que reciben recordatorio. */
 export const ESTADOS_PENDIENTES: readonly EstadoFactura[] = ['primerrecordatorio', 'segundorecordatorio'];
 
 export const estaPendiente = (estado: EstadoFactura) => ESTADOS_PENDIENTES.includes(estado);
@@ -35,7 +35,7 @@ export interface Factura {
   puedeAvanzar: boolean;
 }
 
-// Respuesta de POST /api/clientes/{id}/facturas.
+/** Respuesta de POST /api/clientes/{id}/facturas. */
 export interface FacturaCreada {
   id: string;
   clienteId: string;
@@ -61,7 +61,7 @@ export interface ResultadoCliente {
   facturas: ResultadoFactura[];
 }
 
-// Conteos de todas las facturas, sin filtros.
+/** Conteos de todas las facturas, sin filtros. */
 export interface ResumenGlobal {
   total: number;
   porEstado: Record<EstadoFactura, number>;
@@ -69,13 +69,13 @@ export interface ResumenGlobal {
   clientesConPendientes: number;
 }
 
-// Respuesta de GET /api/facturas.
+/** Respuesta de GET /api/facturas. */
 export interface ResultadoBusqueda {
   facturas: Factura[];
   resumen: ResumenGlobal;
 }
 
-// Vacío = todos.
+/** Vacío = todos. */
 export interface FiltrosFacturas {
   clienteId: string;
   estado: string;

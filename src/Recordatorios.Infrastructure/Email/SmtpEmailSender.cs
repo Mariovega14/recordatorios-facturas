@@ -7,6 +7,7 @@ using Recordatorios.Application.Abstracciones;
 
 namespace Recordatorios.Infrastructure.Email;
 
+/// <summary>Envía los correos por SMTP con MailKit (STARTTLS).</summary>
 internal sealed class SmtpEmailSender(IOptions<SmtpOptions> opciones) : IEmailSender
 {
     public async Task EnviarAsync(Correo correo, CancellationToken cancellationToken = default)
@@ -27,7 +28,7 @@ internal sealed class SmtpEmailSender(IOptions<SmtpOptions> opciones) : IEmailSe
         await smtp.DisconnectAsync(true, cancellationToken);
     }
 
-    // Texto y HTML en UTF-8 para que las tildes lleguen bien.
+    /// <summary>Texto y HTML en UTF-8 para que las tildes lleguen bien.</summary>
     private static MimeEntity CrearCuerpo(Correo correo)
     {
         var texto = new TextPart("plain");

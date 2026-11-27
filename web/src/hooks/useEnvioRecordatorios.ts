@@ -3,7 +3,7 @@ import { useFacturasApi } from '../api/FacturasApiContext';
 import type { ResultadoCliente } from '../api/tipos';
 import { mensajeDeError } from '../errores';
 
-// Lo que se está enviando ahora (null = nada).
+/** Lo que se está enviando ahora (null = nada). */
 export type EnvioEnCurso =
   | { tipo: 'todos' }
   | { tipo: 'factura'; facturaId: string }
@@ -21,7 +21,7 @@ export interface EnvioRecordatorios {
   revisarVencimientos: () => Promise<void>;
 }
 
-// Envía recordatorios y luego refresca la tabla.
+/** Envía recordatorios y luego refresca la tabla. */
 export function useEnvioRecordatorios(alTerminar: () => Promise<void> | void): EnvioRecordatorios {
   const api = useFacturasApi();
   const [enCurso, setEnCurso] = useState<EnvioEnCurso>(null);

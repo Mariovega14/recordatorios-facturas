@@ -4,14 +4,14 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-// Proceso del enunciado (envío manual): toma las facturas en primer o segundo recordatorio,
-// envía el correo y avanza el estado. No mira la fecha de vencimiento.
+/// <summary>Proceso del enunciado (envío manual): toma las facturas en primer o segundo recordatorio, envía el correo y avanza el estado. No mira la fecha de vencimiento.</summary>
 public sealed class ProcesarRecordatorios(
     IClienteRepository clientes,
     IFacturaRepository facturas,
     EnviadorDeRecordatorio enviador,
     IPoliticaDeTransicion politica)
 {
+    /// <summary>Envía los recordatorios de un cliente.</summary>
     public async Task<ResultadoCliente> EjecutarAsync(string clienteId, CancellationToken cancellationToken = default)
     {
         var cliente = await clientes.ObtenerPorIdAsync(clienteId, cancellationToken)
@@ -20,7 +20,7 @@ public sealed class ProcesarRecordatorios(
         return await ProcesarClienteAsync(cliente, cancellationToken);
     }
 
-    // Botón "Enviar recordatorio" de una fila.
+    /// <summary>Botón "Enviar recordatorio" de una fila.</summary>
     public async Task<ResultadoCliente> EjecutarParaFacturaAsync(string facturaId, CancellationToken cancellationToken = default)
     {
         var factura = await facturas.ObtenerPorIdAsync(facturaId, cancellationToken)
@@ -33,6 +33,7 @@ public sealed class ProcesarRecordatorios(
         return new ResultadoCliente(cliente.Id, cliente.Nombre, [resultado]);
     }
 
+    /// <summary>Envía los recordatorios de todos los clientes.</summary>
     public async Task<IReadOnlyList<ResultadoCliente>> EjecutarParaTodosAsync(CancellationToken cancellationToken = default)
     {
         var resultados = new List<ResultadoCliente>();

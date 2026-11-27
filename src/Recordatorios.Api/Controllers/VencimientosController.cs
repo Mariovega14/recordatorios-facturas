@@ -4,6 +4,7 @@ using Recordatorios.Application.CasosDeUso;
 
 namespace Recordatorios.Api.Controllers;
 
+/// <summary>Revisión por fecha de vencimiento.</summary>
 [ApiController]
 [Route("api/vencimientos")]
 public sealed class VencimientosController(RevisarVencimientos revisarVencimientos) : ControllerBase

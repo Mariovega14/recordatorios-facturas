@@ -4,6 +4,7 @@ using Recordatorios.Application.CasosDeUso;
 
 namespace Recordatorios.Api.Controllers;
 
+/// <summary>Consulta de facturas y envío por factura.</summary>
 [ApiController]
 [Route("api/facturas")]
 public sealed class FacturasController(

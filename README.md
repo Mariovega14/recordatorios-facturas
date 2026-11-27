@@ -23,7 +23,7 @@ tests/                          xUnit para Domain, Application y Api
 web/                            React + TypeScript + Vite
 ```
 
-Application define las interfaces (repositorios, correo, reloj) e Infrastructure las implementa. Todo se conecta por inyección de dependencias en `Program.cs`.
+Más detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Configuración
 

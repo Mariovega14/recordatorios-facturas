@@ -4,6 +4,7 @@ using Recordatorios.Application.CasosDeUso;
 
 namespace Recordatorios.Api.Controllers;
 
+/// <summary>Envío a todos los clientes.</summary>
 [ApiController]
 [Route("api/recordatorios")]
 public sealed class RecordatoriosController(ProcesarRecordatorios procesarRecordatorios) : ControllerBase

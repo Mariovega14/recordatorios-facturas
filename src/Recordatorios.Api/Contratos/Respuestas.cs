@@ -2,12 +2,13 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Api.Contratos;
 
-// DTOs para no exponer las entidades del dominio.
+/// <summary>Cliente que devuelve la API (no se expone la entidad del dominio).</summary>
 public sealed record ClienteRespuesta(string Id, string Nombre, string Email)
 {
     public static ClienteRespuesta Desde(Cliente cliente) => new(cliente.Id, cliente.Nombre, cliente.Email);
 }
 
+/// <summary>Factura recién creada.</summary>
 public sealed record FacturaCreadaRespuesta(
     string Id,
     string ClienteId,

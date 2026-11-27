@@ -4,7 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Api.Middleware;
 
-// Convierte las excepciones en 404 / 400 / 409 / 500.
+/// <summary>Convierte las excepciones en 404 / 400 / 409 / 500.</summary>
 public sealed class ManejoDeErroresMiddleware(RequestDelegate next, ILogger<ManejoDeErroresMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)

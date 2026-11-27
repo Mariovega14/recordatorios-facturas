@@ -4,9 +4,10 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-// Crea una factura para un cliente existente.
+/// <summary>Crea una factura para un cliente existente.</summary>
 public sealed class CrearFactura(IClienteRepository clientes, IFacturaRepository facturas, IReloj reloj)
 {
+    /// <summary>Valida los datos y crea la factura con fecha de emisión de hoy.</summary>
     public async Task<Factura> EjecutarAsync(
         string clienteId,
         string? numero,

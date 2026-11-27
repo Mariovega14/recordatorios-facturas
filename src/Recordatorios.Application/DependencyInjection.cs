@@ -6,6 +6,7 @@ namespace Recordatorios.Application;
 
 public static class DependencyInjection
 {
+    /// <summary>Registra la política y los casos de uso.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         // Con new explícito: si no, el contenedor usa el constructor con IEnumerable y la deja vacía.

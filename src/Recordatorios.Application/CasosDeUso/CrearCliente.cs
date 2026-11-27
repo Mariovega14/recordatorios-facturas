@@ -5,9 +5,10 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-// Para que quien pruebe la app se registre con su propio correo.
+/// <summary>Para que quien pruebe la app se registre con su propio correo.</summary>
 public sealed class CrearCliente(IClienteRepository clientes)
 {
+    /// <summary>Valida nombre y correo (que no exista otro igual) y crea el cliente.</summary>
     public async Task<Cliente> EjecutarAsync(string? nombre, string? email, CancellationToken cancellationToken = default)
     {
         var nombreLimpio = nombre?.Trim();

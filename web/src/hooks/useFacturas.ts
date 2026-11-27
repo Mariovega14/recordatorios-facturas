@@ -17,7 +17,7 @@ export interface DatosFacturas {
   recargarTodo: () => Promise<void>;
 }
 
-// Datos de la página. Al abrir hace 1 GET de clientes y 1 de facturas.
+/** Datos de la página. Al abrir hace 1 GET de clientes y 1 de facturas. */
 export function useFacturas(): DatosFacturas {
   const api = useFacturasApi();
   const [clientes, setClientes] = useState<Cliente[]>([]);

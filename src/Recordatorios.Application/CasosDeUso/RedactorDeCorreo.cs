@@ -4,11 +4,12 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
-// Arma el correo (texto y HTML). Usa es-CO fijo para no depender del idioma del servidor.
+/// <summary>Arma el correo (texto y HTML). Usa es-CO fijo para no depender del idioma del servidor.</summary>
 public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
 {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-CO");
 
+    /// <summary>Arma el correo del paso que se va a aplicar.</summary>
     public Correo Redactar(Cliente cliente, Factura factura, TransicionDeEstado transicion, DateTime hoy)
     {
         var valor = FormatearValor(factura.Valor);
@@ -54,7 +55,7 @@ public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
             CuerpoHtml: html);
     }
 
-    // Le dice al cliente qué pasa si no paga y en qué fecha.
+    /// <summary>Le dice al cliente qué pasa si no paga y en qué fecha.</summary>
     public string DescribirProximoPaso(Factura factura, TransicionDeEstado transicion, DateTime hoy)
     {
         var siguiente = politica.ObtenerTransicion(transicion.EstadoSiguiente);
@@ -69,6 +70,7 @@ public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
             : $"Si no se registra el pago, en la próxima revisión {siguiente.AnuncioComoProximoPaso}.";
     }
 
+    /// <summary>Ej: "vence mañana", "venció hace 3 días".</summary>
     public static string DescribirPlazo(int diasParaVencer) => diasParaVencer switch
     {
         > 1 => $"vence en {diasParaVencer} días",
@@ -78,13 +80,13 @@ public sealed class RedactorDeCorreo(IPoliticaDeTransicion politica)
         _ => $"venció hace {-diasParaVencer} días",
     };
 
-    // Ej: "$ 1.500.000"
+    /// <summary>Ej: "$ 1.500.000"</summary>
     public static string FormatearValor(decimal valor) =>
         "$ " + valor.ToString("#,0", Cultura);
 
     private static string FormatearFecha(DateTime fecha) => fecha.ToString("d 'de' MMMM 'de' yyyy", Cultura);
 
-    // No se usa HtmlEncode porque convierte las tildes en entidades.
+    /// <summary>Escapa el texto para HTML sin tocar las tildes (HtmlEncode las convierte en entidades).</summary>
     private static string Html(string texto) => texto
         .Replace("&", "&amp;")
         .Replace("<", "&lt;")

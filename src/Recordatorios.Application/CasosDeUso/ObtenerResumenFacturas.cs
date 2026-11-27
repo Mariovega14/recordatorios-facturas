@@ -4,6 +4,7 @@ using Recordatorios.Domain;
 
 namespace Recordatorios.Application.CasosDeUso;
 
+/// <summary>Una fila de la tabla de facturas.</summary>
 public sealed record FacturaResumen(
     string Id,
     string ClienteId,
@@ -16,22 +17,24 @@ public sealed record FacturaResumen(
     string Estado,
     bool PuedeAvanzar); // true si se le puede enviar recordatorio
 
-// Conteos de todas las facturas, no dependen del filtro.
+/// <summary>Conteos de todas las facturas, no dependen del filtro.</summary>
 public sealed record ResumenGlobal(
     int Total,
     IReadOnlyDictionary<string, int> PorEstado,
     int Pendientes,
     int ClientesConPendientes);
 
+/// <summary>Respuesta de GET /api/facturas.</summary>
 public sealed record ResultadoBusquedaFacturas(IReadOnlyList<FacturaResumen> Facturas, ResumenGlobal Resumen);
 
-// Datos de la pantalla principal: facturas filtradas + resumen, en una sola consulta.
+/// <summary>Datos de la pantalla principal: facturas filtradas + resumen, en una sola consulta.</summary>
 public sealed class ObtenerResumenFacturas(
     IClienteRepository clientes,
     IFacturaRepository facturas,
     IPoliticaDeTransicion politica,
     IReloj reloj)
 {
+    /// <summary>clienteId y estado son opcionales.</summary>
     public async Task<ResultadoBusquedaFacturas> EjecutarAsync(
         string? clienteId, string? estado, CancellationToken cancellationToken = default)
     {

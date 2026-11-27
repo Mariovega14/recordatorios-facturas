@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Recordatorios.Domain;
 
-// Estados posibles, escritos igual que en el enunciado.
+/// <summary>Estados posibles, escritos igual que en el enunciado.</summary>
 public static class EstadoFactura
 {
     public const string Activo = "activo";

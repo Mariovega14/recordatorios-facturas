@@ -1,5 +1,6 @@
 namespace Recordatorios.Domain;
 
+/// <summary>Factura de un cliente. El estado solo cambia con RegistrarAviso.</summary>
 public sealed class Factura
 {
     public Factura(
@@ -35,15 +36,16 @@ public sealed class Factura
     public DateTime FechaVencimiento { get; }
     public string Estado { get; private set; }
 
-    // Se usa para no avisar dos veces el mismo día.
+    /// <summary>Se usa para no avisar dos veces el mismo día.</summary>
     public DateTime? FechaUltimoAviso { get; private set; }
 
-    // 0 = vence hoy, negativo = ya venció.
+    /// <summary>0 = vence hoy, negativo = ya venció.</summary>
     public int DiasParaVencer(DateTime hoy) => (FechaVencimiento - hoy.Date).Days;
 
+    /// <summary>True si ya se le envió un aviso ese día.</summary>
     public bool FueAvisadaEl(DateTime dia) => FechaUltimoAviso == dia.Date;
 
-    // Se llama después de enviar el correo: pasa al siguiente estado y guarda el día del aviso.
+    /// <summary>Se llama después de enviar el correo: pasa al siguiente estado y guarda el día del aviso.</summary>
     public void RegistrarAviso(TransicionDeEstado transicion, DateTime dia)
     {
         if (transicion.EstadoActual != Estado)
