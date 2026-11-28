@@ -1,6 +1,6 @@
 # Recordatorios de facturas
 
-API en .NET 8 que revisa las facturas en MongoDB, le envía un correo al cliente y actualiza el estado. Incluye una pantalla en React con el resumen de las facturas.
+API en .NET 10 que revisa las facturas en MongoDB, le envía un correo al cliente y actualiza el estado. Incluye una pantalla en React con el resumen de las facturas.
 
 | Estado | Correo | Pasa a |
 | --- | --- | --- |
@@ -84,4 +84,6 @@ cd web && npm test
 
 ## Producción
 
-En el servidor, la configuración va en variables de entorno (`MongoDb__ConnectionString`, `Smtp__Usuario`, `Smtp__Password`, `Cors__AllowedOrigins__0`). El frontend se publica en Vercel con `VITE_API_URL` apuntando a la API.
+- API en Azure App Service (Linux, .NET 10). La configuración va en variables de entorno: `MongoDb__ConnectionString`, `Smtp__Usuario`, `Smtp__Password`, `Cors__AllowedOrigins__0`.
+- Frontend en Vercel (carpeta `web`) con `VITE_API_URL` apuntando a la API.
+- La revisión diaria la ejecuta GitHub Actions (`.github/workflows/revision-diaria.yml`) con la variable `API_URL`.

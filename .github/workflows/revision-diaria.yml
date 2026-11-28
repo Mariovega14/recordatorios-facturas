@@ -1,0 +1,23 @@
+# Llama todos los días a la revisión de vencimientos de la API.
+# Requiere la variable del repositorio API_URL (Settings > Secrets and variables > Actions > Variables).
+name: Revisión diaria de vencimientos
+
+on:
+  schedule:
+    - cron: '0 13 * * *' # 8:00 a. m. hora Colombia
+  workflow_dispatch:
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar vencimientos
+        run: |
+          # El plan gratis de Azure se duerme; el primer intento lo despierta.
+          for intento in 1 2 3; do
+            if curl --fail --silent --show-error --max-time 120 -X POST "${{ vars.API_URL }}/api/vencimientos/revisar"; then
+              exit 0
+            fi
+            sleep 30
+          done
+          exit 1
