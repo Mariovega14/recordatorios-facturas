@@ -70,7 +70,10 @@ cd src/Recordatorios.Api
 dotnet user-secrets set "MongoDb:ConnectionString" "mongodb+srv://..."
 dotnet user-secrets set "Smtp:Usuario" "tucorreo@gmail.com"
 dotnet user-secrets set "Smtp:Password" "contraseña de aplicación de Gmail"
+dotnet user-secrets set "Smtp:RemitenteEmail" "tucorreo@gmail.com"
 ```
+
+Guía completa paso a paso, con Visual Studio y solución de problemas, en [DESPLIEGUE.md](DESPLIEGUE.md).
 
 Opcional, para que los correos de los 3 clientes de prueba lleguen a tu bandeja (antes del primer arranque):
 
