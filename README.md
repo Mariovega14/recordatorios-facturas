@@ -2,6 +2,42 @@
 
 API en .NET 10 que revisa las facturas en MongoDB, le envía un correo al cliente y actualiza el estado. Incluye una pantalla en React con el resumen de las facturas.
 
+**Demo**
+
+- Aplicación: https://recordatorios-facturas.vercel.app
+- API (Swagger): https://recordatorios-facturas-e0d6bcd9e4f6fwgd.westus3-01.azurewebsites.net/swagger
+
+La API está en el plan gratis de Azure y se apaga cuando no se usa, así que la primera carga puede tardar unos 30 segundos.
+
+## Resultado
+
+| Requisito | Dónde |
+| --- | --- |
+| Conexión a MongoDB y lectura de las facturas de un cliente | `Infrastructure/Persistencia`, `POST /api/clientes/{id}/recordatorios` |
+| Solo procesa `primerrecordatorio` y `segundorecordatorio` | `Domain/PoliticaDeTransicion.cs` |
+| Correo según el estado encontrado | `Application/CasosDeUso/RedactorDeCorreo.cs`, `Infrastructure/Email` |
+| Actualiza el estado solo si el correo se envió | `Application/CasosDeUso` |
+| Funciona con 3 clientes | Datos de prueba en `Infrastructure/Persistencia/SeedDatos.cs` |
+| Resumen de todas las facturas en una interfaz gráfica | `web/` (React) |
+| .NET y C#, solución de Visual Studio | `Recordatorios.sln` |
+| Unit tests | 92 en .NET (xUnit) y 16 en React (Vitest) |
+| Inyección de dependencias | `AddApplication` y `AddInfrastructure`, conectados en `Program.cs` |
+| Documentación y arquitectura | Este README, [ARCHITECTURE.md](ARCHITECTURE.md) y [DESPLIEGUE.md](DESPLIEGUE.md) |
+
+Adicional: revisión diaria automática por fecha de vencimiento, despliegue continuo en Azure y frontend en Vercel.
+
+### Cómo revisarlo
+
+1. Abrir la aplicación: muestra el resumen de las facturas de los clientes, con filtros por cliente y estado.
+2. Enviar el recordatorio de una factura en `primerrecordatorio` o `segundorecordatorio`: el estado avanza y llega el correo.
+3. En Swagger se pueden probar los mismos procesos por cliente (`POST /api/clientes/{id}/recordatorios`) o para todos (`POST /api/recordatorios`).
+
+### Próximos pasos
+
+- Autenticación para la pantalla y la API.
+- Reintentos y registro de los correos que fallan.
+- Plantillas de correo editables sin desplegar.
+
 | Estado | Correo | Pasa a |
 | --- | --- | --- |
 | primerrecordatorio | La factura ha pasado a segundo recordatorio | segundorecordatorio |
@@ -84,6 +120,9 @@ cd web && npm test
 
 ## Producción
 
-- API en Azure App Service (Linux, .NET 10). La configuración va en variables de entorno: `MongoDb__ConnectionString`, `Smtp__Usuario`, `Smtp__Password`, `Cors__AllowedOrigins__0`.
+- API en Azure App Service (Linux, .NET 10). La configuración va en variables de entorno: `MongoDb__ConnectionString`, `Smtp__Usuario`, `Smtp__Password`, `Smtp__RemitenteEmail`, `Cors__AllowedOrigins__0` (la URL de Vercel).
+- Despliegue con GitHub Actions (`.github/workflows/desplegar-api.yml`) en cada push a `main`; usa el secreto `AZURE_WEBAPP_PUBLISH_PROFILE` y la variable `AZURE_WEBAPP_NAME`.
 - Frontend en Vercel (carpeta `web`) con `VITE_API_URL` apuntando a la API.
 - La revisión diaria la ejecuta GitHub Actions (`.github/workflows/revision-diaria.yml`) con la variable `API_URL`.
+
+Paso a paso en [DESPLIEGUE.md](DESPLIEGUE.md).
